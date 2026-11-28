@@ -378,6 +378,49 @@ def small_things():
     print("bolinhas", len(bf), "coracoes", len(hf))
 
 
+def faces():
+    """Retratos do HUD (0 feliz, 1 rindo, 2 surpreso, 3 piscando, 4 triste) na moldura de make_faces.py."""
+    import make_faces as mf
+    img, mask, cells = cells_of(SRC / "personagens/raul/retratos-hud-5-expressoes.png")
+    assert len(cells) == 5, len(cells)
+    small = []
+    for c in cells:
+        x0, y0, x1, y1 = bbox(mask, c)
+        side = max(x1 - x0, y1 - y0)
+        sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        sq.alpha_composite(img.crop((x0, y0, x1, y1)), ((side - (x1 - x0)) // 2, side - (y1 - y0)))
+        small.append(np.asarray(shrink(sq, (mf.FACE, mf.FACE), 96)))
+    # cada retrato ja sai do shrink com paleta propria (64 cores): uma paleta unica de poucas cores
+    # puxava a pele para o laranja e as lagrimas para o verde
+    q = np.concatenate([a[..., :3] for a in small], axis=1)
+    inner = mf.rounded(mf.FACE, mf.RADIUS - 3)
+    sheet = np.zeros((mf.SIZE, mf.SIZE * 5, 4), np.uint8)
+    for i in range(5):
+        f = mf.frame()
+        face = q[:, i * mf.FACE:(i + 1) * mf.FACE]
+        opaque = (small[i][..., 3] > 0) & inner
+        region = f[mf.BORDER:mf.BORDER + mf.FACE, mf.BORDER:mf.BORDER + mf.FACE]
+        region[opaque, :3] = face[opaque]
+        region[opaque, 3] = 255
+        sheet[:, i * mf.SIZE:(i + 1) * mf.SIZE] = f
+    Image.fromarray(sheet, "RGBA").save(A / "sprites/raul-faces.png")
+    print("retratos do HUD: 5")
+
+
+def icons():
+    """Icones do PWA a partir do icone do ChatGPT. O maskable encolhe o desenho para a area segura
+    (80% do centro) sobre uma versao ampliada e desfocada do proprio icone."""
+    from PIL import ImageFilter
+    src = Image.open(SRC / "icone/raul-world-app-icon.png").convert("RGB")
+    out = ROOT / "public/icons"
+    for name, size in (("icon-512", 512), ("icon-192", 192), ("apple-touch-icon", 180)):
+        src.resize((size, size), Image.LANCZOS).save(out / f"{name}.png", optimize=True)
+    bg = src.resize((512, 512), Image.LANCZOS).filter(ImageFilter.GaussianBlur(24))
+    bg.paste(src.resize((420, 420), Image.LANCZOS), (46, 46))
+    bg.save(out / "icon-maskable-512.png", optimize=True)
+    print("icones do app")
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
@@ -387,3 +430,5 @@ if __name__ == "__main__":
     raul()
     dog()
     small_things()
+    faces()
+    icons()
