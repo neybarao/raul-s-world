@@ -455,6 +455,36 @@ def raul_run():
     print("corrida nova: 8 quadros, altura", target)
 
 
+def raul_poses():
+    """Poses refeitas a partir dos sprites originais (tres quartos, expressoes do jogo original):
+    0 parado, 16 parado respirando, 9 pulo, 15 queda, 10 dano, 11-12 choro, 13-14 arremesso.
+    As duas folhas tem o Raul desenhado do mesmo tamanho: a escala vem do parado da primeira."""
+    base = SRC / "personagens/raul"
+    img1, m1, c1 = cells_of(base / "idle-salto-queda-hurt-5-quadros.png", min_gap=2)
+    img2, m2, c2 = cells_of(base / "choro-arremesso-sem-bola-4-quadros.png", min_gap=2)
+    assert len(c1) == 5 and len(c2) == 4, (len(c1), len(c2))
+    rb = bbox(m1, c1[0])
+    k = RAUL_HEIGHT / (rb[3] - rb[1])
+    fw, fh = RAUL_FRAME
+
+    def put(im, mask, box):
+        crop = im.crop(bbox(mask, box))
+        kk = min(k, (fw - 2) / crop.width, (fh - 1) / crop.height)
+        w, h = round(crop.width * kk), round(crop.height * kk)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (w, h), 64), ((fw - w) // 2, fh - h))
+        return f
+
+    idle1, idle2, jump, fall, hurt = [put(img1, m1, b) for b in c1]
+    cry1, cry2, throw1, throw2 = [put(img2, m2, b) for b in c2]
+    sheet = Image.open(A / "sprites/raul.png")
+    for idx, f in ((0, idle1), (16, idle2), (9, jump), (15, fall), (10, hurt),
+                   (11, cry1), (12, cry2), (13, throw1), (14, throw2)):
+        sheet.paste(f, (idx * 64, 0))
+    sheet.save(A / "sprites/raul.png")
+    print("poses originais refeitas: 9 quadros")
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
@@ -463,6 +493,7 @@ if __name__ == "__main__":
     mamae()
     raul()
     raul_run()
+    raul_poses()
     dog()
     small_things()
     faces()
