@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "art/chatgpt"
 A = ROOT / "public/assets"
 T = 32
+CONTROLS_RES = 4  # controles: 4x a resolucao do layout
 # altura dos fundos em pixels do jogo (desenhados em escala 1): mostra a cena inteira acima do chao
 BG_H = 420
 
@@ -591,29 +592,45 @@ def controls():
     starts = [(x0, start_r[0], x1, start_r[1]) for x0, x1 in runs(mask[start_r[0]:start_r[1]].sum(0) > 0, 8, 6)]
     assert len(pads) == 5 and len(btns) == 4 and len(starts) == 3, (len(pads), len(btns), len(starts))
 
-    def piece(box, size, colors=24):
-        return shrink(img.crop(bbox(mask, box)), size, colors)
-
-    atlas_json = json.loads((A / "controls.json").read_text())
+    R = CONTROLS_RES  # os controles ficam em alta resolucao: no celular aparecem quase 1:1
     old = Image.open(A / "controls.png").convert("RGBA")
-    new = old.copy()
-    frames = atlas_json["frames"]
+    old_frames = json.loads((A / "controls.json").read_text())["frames"]
 
-    def put(name, im):
-        f = frames[name]["frame"]
-        new.paste(Image.new("RGBA", (f["w"], f["h"]), (0, 0, 0, 0)), (f["x"], f["y"]))
-        new.alpha_composite(im.resize((f["w"], f["h"]), Image.NEAREST) if im.size != (f["w"], f["h"]) else im, (f["x"], f["y"]))
+    def piece(box, size):
+        w, h = size
+        crop = img.crop(bbox(mask, box))
+        small = crop.resize((w * R, h * R), Image.LANCZOS)
+        alpha = crop.getchannel("A").resize((w * R, h * R), Image.LANCZOS).point(lambda v: 255 if v >= 128 else 0)
+        small.putalpha(alpha)
+        return small
 
+    def old_piece(name):
+        f = old_frames[name]["frame"]
+        im = old.crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
+        return im.resize((f["w"] * R, f["h"] * R), Image.NEAREST)
+
+    pieces = {}
     for name, box in zip(["dpad", "dpad-left", "dpad-right", "dpad-up", "dpad-down"], pads):
-        put(name, piece(box, (44, 44)))
-    # A e B tem o mesmo desenho: usa o A solto e o A apertado para os dois
+        pieces[name] = piece(box, (44, 44))
     up, down = piece(btns[0], (32, 32)), piece(btns[1], (32, 32))
-    for name, im in (("btn-ring", up), ("btn-ring-down", down), ("btn", up), ("btn-down", down)):
-        put(name, im)
-    put("start", piece(starts[0], (32, 14)))
-    put("start-down", piece(starts[1], (32, 14)))
-    put("grille", piece(starts[2], (22, 14)))
-    new.save(A / "controls.png")
+    pieces.update({"btn-ring": up, "btn-ring-down": down, "btn": up, "btn-down": down})
+    pieces["start"] = piece(starts[0], (32, 14))
+    pieces["start-down"] = piece(starts[1], (32, 14))
+    pieces["grille"] = piece(starts[2], (22, 14))
+    pieces["lbl-a"] = old_piece("lbl-a") if "lbl-a" in old_frames and old.width < 100 else pieces.get("lbl-a")
+    pieces["lbl-b"] = old_piece("lbl-b") if "lbl-b" in old_frames and old.width < 100 else pieces.get("lbl-b")
+    # atlas novo: pecas empilhadas, 2 px de folga entre elas
+    W = max(im.width for im in pieces.values())
+    H = sum(im.height + 2 for im in pieces.values())
+    atlas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    frames, y = {}, 0
+    for name, im in pieces.items():
+        atlas.alpha_composite(im, (0, y))
+        frames[name] = {"frame": {"x": 0, "y": y, "w": im.width, "h": im.height}}
+        y += im.height + 2
+    atlas.save(A / "controls.png")
+    meta = {"image": "controls.png", "size": {"w": W, "h": H}, "scale": "1", "res": R}
+    (A / "controls.json").write_text(json.dumps({"frames": frames, "meta": meta}, indent=1))
     print("controles novos")
 
 

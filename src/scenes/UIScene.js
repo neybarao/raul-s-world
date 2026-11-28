@@ -18,6 +18,9 @@ const REACTIONS = {
 // quadros de hud-counter.png (gerado por tools/make_hud_icons.py): 0-9, "x" e a moedinha
 const COUNTER = { x: 10, coin: 11 };
 
+// resolucao do atlas dos controles em relacao ao layout (ver tools/import_chatgpt.py)
+const CONTROLS_RES = 4;
+
 const FONT = { fontFamily: '"Courier New", monospace', fontStyle: 'bold', color: '#ffffff', stroke: '#1b1b2a' };
 
 export default class UIScene extends Phaser.Scene {
@@ -33,6 +36,8 @@ export default class UIScene extends Phaser.Scene {
 
     this.panel = this.add.graphics();
     // controles de toque em pixel art (controls.png, gerado por tools/make_controls.py)
+    // controles em alta resolucao: suaviza ao reduzir (o resto do jogo continua pixel a pixel)
+    this.textures.get('controls').setFilter(Phaser.Textures.FilterMode.LINEAR);
     const ctl = (frame) => this.add.image(0, 0, 'controls', frame).setOrigin(0, 0).setVisible(false);
     this.ctl = {
       grille: ctl('grille'),
@@ -268,7 +273,8 @@ export default class UIScene extends Phaser.Scene {
   // coloca um sprite com escala k de modo que o ponto (ox, oy) do sprite caia em (cx, cy)
   placeCtl(img, cx, cy, ox, oy) {
     const k = this.k;
-    img.setScale(k).setPosition(Math.round(cx - ox * k), Math.round(cy - oy * k)).setVisible(true);
+    // as pecas dos controles estao em alta resolucao (CONTROLS_RES x o tamanho do layout)
+    img.setScale(k / CONTROLS_RES).setPosition(Math.round(cx - ox * k), Math.round(cy - oy * k)).setVisible(true);
   }
 
   drawControls() {
