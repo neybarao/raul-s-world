@@ -21,6 +21,8 @@ export default class GameScene extends Phaser.Scene {
     this.registry.set('mode', 'game');
     this.game.events.emit('mode', 'game');
     this.enemyDef = ENEMIES[this.level.enemy];
+    // roupa do Raul na fase: 'inverno' usa o sprite com casaco e gorro
+    this.ak = this.level.outfit === 'inverno' ? 'raulw' : 'raul';
     setMusicPaused(false);
     playMusic(this, this.level.music);
     this.rows = this.level.map;
@@ -205,7 +207,7 @@ export default class GameScene extends Phaser.Scene {
     );
     this.respawnPoint = { ...this.spawn };
 
-    this.player = this.physics.add.sprite(this.spawn.x, this.spawn.y, 'raul', 0).setOrigin(0.5, 1);
+    this.player = this.physics.add.sprite(this.spawn.x, this.spawn.y, this.ak === 'raulw' ? 'raul-inverno' : 'raul', 0).setOrigin(0.5, 1);
     this.player.body.setSize(20, 48).setOffset(22, 40);
     this.player.body.setMaxVelocityY(520 * U);
     this.player.setCollideWorldBounds(true);
@@ -359,13 +361,13 @@ export default class GameScene extends Phaser.Scene {
     this.prevThrowHeld = input.throw;
 
     p.setFlipX(this.facing < 0);
-    if (time < this.knockbackUntil + 150) p.play('raul-hurt', true);
+    if (time < this.knockbackUntil + 150) p.play(`${this.ak}-hurt`, true);
     else if (time < this.throwUntil) { /* pose de arremesso (quadros 13 e 14) */ }
-    else if (!onGround) p.play(body.velocity.y < 0 ? 'raul-jump' : 'raul-fall', true);
+    else if (!onGround) p.play(body.velocity.y < 0 ? `${this.ak}-jump` : `${this.ak}-fall`, true);
     else if (Math.abs(body.velocity.x) > 12 * U) {
-      p.play('raul-run', true);
+      p.play(`${this.ak}-run`, true);
       p.anims.timeScale = Math.abs(body.velocity.x) > PLAYER.speed + 10 * U ? 1.5 : 1;
-    } else p.play('raul-idle', true);
+    } else p.play(`${this.ak}-idle`, true);
 
     // guarda o checkpoint mais adiantado ja alcancado
     for (const c of this.checkpoints) {
@@ -418,7 +420,7 @@ export default class GameScene extends Phaser.Scene {
     if (input.throw && !this.prevThrowHeld) this.throwBall(time);
     this.prevThrowHeld = input.throw;
     p.setFlipX(this.facing < 0);
-    if (time < this.knockbackUntil + 150) p.play('raul-hurt', true);
+    if (time < this.knockbackUntil + 150) p.play(`${this.ak}-hurt`, true);
     else if (Math.abs(body.velocity.x) > 10 * U) p.play('raul-swim', true);
     else p.play('raul-float', true);
     return this.swimming;
@@ -720,12 +722,12 @@ export default class GameScene extends Phaser.Scene {
     if (this.ending === 'run') {
       p.setFlipX(false);
       body.setVelocityX(PLAYER.speed);
-      if (body.blocked.down) p.play('raul-run', true);
+      if (body.blocked.down) p.play(`${this.ak}-run`, true);
       if (p.x >= target - 26 * U && body.blocked.down) {
         // pulinho para o colo
         this.ending = 'jump';
         body.setVelocity(PLAYER.speed * 0.7, -PLAYER.jumpVelocity * 0.55);
-        p.play('raul-jump', true);
+        p.play(`${this.ak}-jump`, true);
         mom.play('mamae-wait', true);
       } else if (this.time.now - this.endingAt > 6000) {
         p.x = target - 30 * U; // garantia: nunca fica preso no caminho
@@ -828,7 +830,7 @@ export default class GameScene extends Phaser.Scene {
     this.cryStarted = false;
     this.tweens.killTweensOf(this.player);
     this.player.setAlpha(1);
-    this.player.play('raul-hurt');
+    this.player.play(`${this.ak}-hurt`);
   }
 
   updateCrying() {
@@ -839,7 +841,7 @@ export default class GameScene extends Phaser.Scene {
     if (!body.blocked.down) return; // espera tocar o chao
     this.cryStarted = true;
     body.setVelocityX(0);
-    p.play('raul-cry');
+    p.play(`${this.ak}-cry`);
     this.game.events.emit('game-over');
   }
 

@@ -38,7 +38,7 @@ def make(level, bg, tiles):
         canvas.alpha_composite(cloud, (40, 20))
         canvas.alpha_composite(cloud, (250, 40))
     canvas.alpha_composite(ground_strip(A / f"{tiles}.png", 384), (0, 216 - 48))
-    raul = Image.open(A / "sprites/raul.png").crop((0, 0, 64, 88))
+    raul = Image.open(A / ("sprites/raul-inverno.png" if level == "chile" else "sprites/raul.png")).crop((0, 0, 64, 88))
     dog = Image.open(A / "sprites/dog.png").crop((0, 0, 52, 40))
     canvas.alpha_composite(raul, (150, 216 - 48 - 88))
     canvas.alpha_composite(dog, (92, 216 - 48 - 40))
@@ -48,6 +48,6 @@ def make(level, bg, tiles):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     make("floresta", True, "tiles")
-    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia", "dormir", "natacao"):
+    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia", "dormir", "natacao", "chile"):
         make(lv, True, f"tiles-{lv}")
     print("ok")

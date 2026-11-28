@@ -9,6 +9,7 @@ import escolinha from './escolinha.js';
 import italia from './italia.js';
 import dormir from './dormir.js';
 import natacao from './natacao.js';
+import chile from './chile.js';
 
 // faceRight: o desenho olha para a direita (as artes do ChatGPT olham todas para a esquerda)
 // tipos de inimigo:
@@ -24,6 +25,7 @@ export const ENEMIES = {
   pombo: { key: 'enemy-pombo', frame: [32, 32], body: [24, 21, 4, 11], kind: 'walker' },
   ovelha: { key: 'enemy-ovelha', frame: [32, 32], body: [24, 25, 4, 7], kind: 'walker' },
   peixe: { key: 'enemy-peixe', frame: [32, 32], body: [24, 19, 4, 13], kind: 'swimmer' },
+  pinguim: { key: 'enemy-pinguim', frame: [32, 32], body: [24, 23, 4, 9], kind: 'walker' },
   aviao: { key: 'enemy-aviao', frame: [32, 32], body: [24, 13, 4, 19], kind: 'floater', amp: [72, 12] },
 };
 
@@ -81,6 +83,11 @@ export const LEVELS = [
     music: 'musica-ar-livre',
     sky: '#8bbbb3', tiles: 'tiles-natacao', mola: 'mola-natacao', bg: 'bg-natacao',
     water: 0x2fb8e0,
+  },
+  {
+    id: 'chile', name: 'Neve no Chile', map: chile, enemy: 'pinguim', outfit: 'inverno',
+    music: 'musica-ar-livre',
+    sky: '#1d61fc', tiles: 'tiles-chile', mola: 'mola-chile', bg: 'bg-chile',
   },
 ];
 

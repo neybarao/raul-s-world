@@ -16,6 +16,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.on('progress', (p) => (bar.width = 160 * p));
 
     this.load.spritesheet('raul', asset('sprites/raul.png'), { frameWidth: 64, frameHeight: 88 });
+    this.load.spritesheet('raul-inverno', asset('sprites/raul-inverno.png'), { frameWidth: 64, frameHeight: 88 });
     this.load.spritesheet('dog', asset('sprites/dog.png'), { frameWidth: 52, frameHeight: 40 });
     this.load.spritesheet('enemy', asset('enemy.png'), { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet('hearts', asset('hearts.png'), { frameWidth: 18, frameHeight: 16 });
@@ -56,6 +57,16 @@ export default class BootScene extends Phaser.Scene {
     a.create({ key: 'raul-fall', frames: f('raul', [15]) });
     a.create({ key: 'raul-hurt', frames: f('raul', [10]) });
     a.create({ key: 'raul-cry', frames: f('raul', [11, 12]), frameRate: 3, repeat: -1 });
+
+    // Raul de roupa de frio (fase da neve): mesmas animacoes, com prefixo 'raulw'
+    for (const key of ['idle', 'run', 'jump', 'fall', 'hurt', 'cry']) {
+      const src = a.get(`raul-${key}`);
+      a.create({
+        key: `raulw-${key}`,
+        frames: src.frames.map((fr) => ({ key: 'raul-inverno', frame: fr.frame.name })),
+        frameRate: src.frameRate, repeat: src.repeat,
+      });
+    }
     // mamae (ChatGPT): 0-1 agachada de bracos abertos, 2 pegando o Raul, 3 com ele no colo,
     // 4 abraco, 5 abraco com coracao, 6-21 giro de uma volta (roda 2 voltas)
     a.create({ key: 'mamae-wait', frames: f('mamae', [0, 1]), frameRate: 2, repeat: -1 });

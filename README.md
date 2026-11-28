@@ -24,6 +24,7 @@ direcional; tocar no cartão do meio começa a fase); deitado, em grade de 4:
 | Escolinha | aviõezinhos de papel voando pela sala e pilhas de livros |
 | Itália | Toscana: morros em degraus, pombos de praça e telhados de terracota sobre os buracos |
 | Hora de Dormir | o quarto à noite: pilhas de travesseiros, blocos de brinquedo e ovelhinhas sonâmbulas |
+| Neve no Chile | Andes nevados, tábuas nevadas sobre os buracos, pinguins de cachecol; o Raul usa casaco e gorro (`sprites/raul-inverno.png`) |
 | Escolinha de Natação | anda pelas bordas e nada nas piscinas (`~` no mapa); peixinhos de corda na superfície |
 
 Os fundos das fases novas foram gerados no Magnific (GPT 2.6) em pixel art 32 bits, usando as

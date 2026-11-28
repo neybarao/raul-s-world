@@ -252,6 +252,29 @@ def natacao():
     L.save("natacao", "Escolinha de Natacao")
 
 
+def chile():
+    """Neve no Chile: morros nevados em degraus, tabuas nevadas sobre os buracos, pinguins de
+    cachecol e barrigas de boneco de neve de mola."""
+    L = Level()
+    L.ground(0, 18); L.put(3, G - 1, "P")
+    L.coins(range(7, 11), G - 2); L.put(14, G - 1, "e")
+    L.plat(20, 22, 19); L.coins([20, 21, 22], 17)
+    L.ground(24, 34); L.ground(28, 34, 19); L.put(31, 18, "e")
+    L.put(26, G - 1, "T"); L.plat(27, 30, 13); L.coins(range(27, 31), 12)
+    L.ground(35, 40, 17); L.coins(range(35, 41), 15)
+    L.ground(41, 46, 19)
+    L.plat(48, 50, 19); L.coins([48, 49, 50], 17)
+    L.ground(52, 66); L.put(56, G - 1, "e"); L.coins(range(58, 63), G - 2); L.put(64, G - 1, "e")
+    L.put(66, G - 1, "T"); L.plat(67, 70, 14); L.coins(range(67, 71), 13)
+    L.ground(72, 78, 19); L.put(75, 18, "e")
+    L.plat(80, 82, 17)
+    L.ground(84, 111)
+    L.put(88, G - 1, "e"); L.ground(92, 95, 19); L.coins(range(92, 96), 17)
+    L.put(99, G - 1, "e"); L.coins(range(100, 104), G - 2)
+    L.put(106, G - 1, "F")
+    L.save("chile", "Neve no Chile")
+
+
 if __name__ == "__main__":
     italia()
     quartel()
@@ -262,3 +285,4 @@ if __name__ == "__main__":
     praia()
     dormir()
     natacao()
+    chile()

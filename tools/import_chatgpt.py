@@ -284,7 +284,7 @@ DOG_FRAME = (52, 40)
 DOG_HEIGHT = 32    # cachorro parado
 
 
-def cells_of(path, min_gap=4, min_w=0):
+def cells_of(path, min_gap=4, min_w=0, split_wide=False):
     """Celulas de uma folha de uma linha so: cada desenho separado por verde. Ignora pedacos
     mais estreitos que min_w (ex.: a bolinha que ja saiu da mao no quadro de arremesso)."""
     img, mask = load_rgba(path)
@@ -292,7 +292,18 @@ def cells_of(path, min_gap=4, min_w=0):
     rows = runs(mask.sum(1) > 0, 8, 6)
     y0, y1 = rows[0][0], rows[-1][1]
     cols = [c for c in runs(mask[y0:y1].sum(0) > 0, 8, min_gap) if c[1] - c[0] >= min_w]
-    return img, mask, [(x0, y0, x1, y1) for x0, x1 in cols]
+    # dois desenhos encostados viram uma celula larga: separa onde tem menos desenho no meio
+    prof = mask[y0:y1].sum(0)
+    med = sorted(c[1] - c[0] for c in cols)[len(cols) // 2]
+    out = []
+    for x0, x1 in cols:
+        if x1 - x0 > med * 1.6 and split_wide:
+            lo, hi = x0 + (x1 - x0) * 3 // 10, x0 + (x1 - x0) * 7 // 10
+            cut = lo + int(np.argmin(prof[lo:hi]))
+            out += [(x0, cut), (cut, x1)]
+        else:
+            out.append((x0, x1))
+    return img, mask, [(a, y0, b, y1) for a, b in out]
 
 
 def scaled(img, mask, boxes, frame, ref_box, height, colors=64):
@@ -524,6 +535,79 @@ def pool_deck(tiles):
     return out
 
 
+def smooth_button():
+    """Botao A/B desenhado por codigo, liso (sem degraus de pixel), com as cores da referencia:
+    aro bege claro, botao framboesa com brilho. Desenhado em 4x e reduzido (bordas suaves)."""
+    from PIL import ImageDraw, ImageFilter
+    n = 32 * CONTROLS_RES
+    S = 4  # supersampling
+    N = n * S
+
+    def disc(draw, cx, cy, r, fill):
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill)
+
+    def make(pressed):
+        img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        c = N / 2
+        # aro (o buraco no plastico do console)
+        disc(d, c, c, N * 0.49, (150, 132, 120, 255))       # contorno do aro
+        disc(d, c, c, N * 0.47, (232, 222, 208, 255))       # aro claro
+        disc(d, c, c + N * 0.01, N * 0.40, (120, 96, 92, 255))  # sombra dentro do buraco
+        # botao
+        dy = N * 0.02 if pressed else 0
+        rb = N * (0.36 if pressed else 0.375)
+        base = (150, 30, 70) if pressed else (196, 40, 92)
+        dark = tuple(int(v * 0.62) for v in base)
+        disc(d, c, c + dy, rb + N * 0.012, (60, 14, 34, 255))  # contorno
+        disc(d, c, c + dy, rb, dark + (255,))
+        disc(d, c, c + dy - N * 0.02, rb * 0.9, base + (255,))
+        if not pressed:
+            # brilho no alto, a esquerda
+            hl = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+            hd = ImageDraw.Draw(hl)
+            hd.ellipse((c - rb * 0.62, c - rb * 0.78, c + rb * 0.1, c - rb * 0.28), fill=(255, 190, 210, 170))
+            hl = hl.filter(ImageFilter.GaussianBlur(N * 0.012))
+            img.alpha_composite(hl)
+        else:
+            hl = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+            ImageDraw.Draw(hl).ellipse((c - rb * 0.5, c + dy - rb * 0.7, c + rb * 0.05, c + dy - rb * 0.35),
+                                       fill=(255, 170, 195, 70))
+            img.alpha_composite(hl.filter(ImageFilter.GaussianBlur(N * 0.012)))
+        return img.resize((n, n), Image.LANCZOS)
+
+    return make(False), make(True)
+
+def raul_winter():
+    """sprites/raul-inverno.png: o Raul de roupa de frio, mesmos 17 quadros do raul.png
+    (0 parado, 1-8 corrida, 9 pulo, 10 dano, 11-12 choro, 13-14 arremesso, 15 queda, 16 parado 2)."""
+    base = SRC / "personagens/raul"
+    img1, m1, c1 = cells_of(base / "inverno-idle-corrida-10-quadros.png", min_gap=2, split_wide=True)
+    img2, m2, c2 = cells_of(base / "inverno-acoes-7-quadros.png", min_gap=2, split_wide=True)
+    assert len(c1) == 10 and len(c2) == 7, (len(c1), len(c2))
+    fw, fh = RAUL_FRAME
+
+    def frames(img, m, cells, ref, height):
+        rb = bbox(m, cells[ref])
+        k = height / (rb[3] - rb[1])
+        out = []
+        for c in cells:
+            crop = img.crop(bbox(m, c))
+            kk = min(k, (fw - 2) / crop.width, (fh - 1) / crop.height)
+            w, h = round(crop.width * kk), round(crop.height * kk)
+            f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+            f.alpha_composite(shrink(crop, (w, h), 64), ((fw - w) // 2, fh - h))
+            out.append(f)
+        return out
+
+    a = frames(img1, m1, c1, 0, RAUL_HEIGHT + 4)  # o gorro deixa ele um pouco mais alto
+    b = frames(img2, m2, c2, 6, RAUL_HEIGHT + 4)
+    jump, fall, hurt, cry1, cry2, throw1, throw2 = b
+    seq = [a[0]] + a[2:10] + [jump, hurt, cry1, cry2, throw1, throw2, fall, a[1]]
+    strip(seq).save(A / "sprites/raul-inverno.png")
+    print("raul de inverno:", len(seq), "quadros")
+
+
 def new_levels():
     """Natacao e Neve no Chile: inimigos, molas e tiles (uma folha com as 2 fases cada)."""
     enemies("inimigos/escola-natacao-neve-chile.png", ["enemy-peixe", "enemy-pinguim"])
@@ -612,7 +696,27 @@ def controls():
     pieces = {}
     for name, box in zip(["dpad", "dpad-left", "dpad-right", "dpad-up", "dpad-down"], pads):
         pieces[name] = piece(box, (44, 44))
-    up, down = piece(btns[0], (32, 32)), piece(btns[1], (32, 32))
+    def round_button(box):
+        """Botao redondo: recorta com um circulo liso (o aro do desenho original se mistura com o
+        fundo verde e ficava serrilhado). O circulo e o maior que cabe no desenho, 1 px para dentro."""
+        im = piece(box, (32, 32))
+        a = np.array(im).astype(float)
+        n = a.shape[0]
+        ys, xs = np.nonzero(a[..., 3] > 0)
+        cx, cy = (xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2
+        r = min(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min()) / 2 - 1.5 * R / 4
+        yy, xx = np.mgrid[0:n, 0:n]
+        d = np.sqrt((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2)
+        alpha = np.clip(r - d + 0.5, 0, 1)
+        # a borda do aro pega a cor do aro (sem o verde/branco que vazou)
+        ring = (d > r - 3 * R / 4) & (d <= r)
+        inner = (d > r - 6 * R / 4) & (d <= r - 3 * R / 4) & (a[..., 3] > 0)
+        if inner.any():
+            a[ring, :3] = a[inner, :3].mean(0) * 0.8
+        a[..., 3] = alpha * 255
+        return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+    up, down = smooth_button()
     pieces.update({"btn-ring": up, "btn-ring-down": down, "btn": up, "btn-down": down})
     pieces["start"] = piece(starts[0], (32, 14))
     pieces["start-down"] = piece(starts[1], (32, 14))
@@ -645,6 +749,7 @@ if __name__ == "__main__":
     raul_poses()
     raul_swim()
     new_levels()
+    raul_winter()
     controls()
     dog()
     small_things()
