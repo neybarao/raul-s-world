@@ -4,6 +4,7 @@ Uso: python3 tools/build_levels.py
 Cada fase e desenhada por trechos. Legenda do mapa:
 #  chao        =  plataforma (atravessa por baixo)     T  mola (pula bem alto)
 o  moeda       e  inimigo da fase                      P  inicio   F  bandeira
+~  agua de piscina (o Raul nada; na fase de natacao)
 """
 from pathlib import Path
 
@@ -26,6 +27,12 @@ class Level:
 
     def put(self, x, y, c):
         self.g[y][x] = c
+
+    def pool(self, x0, x1, top=G):
+        """Piscina: agua do topo do chao ate o fundo do mapa (o Raul nada, nao cai)."""
+        for x in range(x0, x1 + 1):
+            for y in range(top, H):
+                self.g[y][x] = "~"
 
     def coins(self, xs, y):
         for x in xs:
@@ -224,6 +231,27 @@ def dormir():
     L.save("dormir", "Hora de Dormir")
 
 
+def natacao():
+    """Escolinha de natacao: anda pelas bordas e nada nas piscinas. Peixinhos de corda nadam na
+    superficie (pule por cima ou jogue a bolinha). Pranchas boiando como plataformas."""
+    L = Level()
+    L.ground(0, 14); L.put(3, G - 1, "P")
+    L.coins(range(7, 11), G - 2)
+    L.pool(15, 24); L.coins(range(16, 24, 2), G - 1); L.put(21, G, "e")
+    L.ground(25, 34)
+    L.put(29, G - 1, "T"); L.plat(30, 33, 14); L.coins(range(30, 34), 13)
+    L.pool(35, 50); L.plat(38, 40, 18); L.plat(45, 47, 18)
+    L.coins([38, 39, 40], 17); L.coins([45, 46, 47], 17); L.put(42, G, "e"); L.put(49, G, "e")
+    L.ground(51, 60); L.ground(54, 57, 19); L.coins(range(54, 58), 17)
+    L.pool(61, 70); L.coins(range(62, 70, 2), G - 1); L.put(66, G, "e")
+    L.ground(71, 80); L.put(74, G - 1, "T"); L.plat(75, 79, 13); L.coins(range(75, 80), 12)
+    L.pool(81, 92); L.plat(85, 87, 18); L.coins([85, 86, 87], 17); L.put(90, G, "e")
+    L.ground(93, 111)
+    L.coins(range(96, 101), G - 2)
+    L.put(106, G - 1, "F")
+    L.save("natacao", "Escolinha de Natacao")
+
+
 if __name__ == "__main__":
     italia()
     quartel()
@@ -233,3 +261,4 @@ if __name__ == "__main__":
     parque()
     praia()
     dormir()
+    natacao()

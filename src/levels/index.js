@@ -8,6 +8,7 @@ import quartel from './quartel.js';
 import escolinha from './escolinha.js';
 import italia from './italia.js';
 import dormir from './dormir.js';
+import natacao from './natacao.js';
 
 // faceRight: o desenho olha para a direita (as artes do ChatGPT olham todas para a esquerda)
 // tipos de inimigo:
@@ -22,6 +23,7 @@ export const ENEMIES = {
   capivara: { key: 'enemy-capivara', frame: [32, 32], body: [24, 17, 4, 15], kind: 'walker' },
   pombo: { key: 'enemy-pombo', frame: [32, 32], body: [24, 21, 4, 11], kind: 'walker' },
   ovelha: { key: 'enemy-ovelha', frame: [32, 32], body: [24, 25, 4, 7], kind: 'walker' },
+  peixe: { key: 'enemy-peixe', frame: [32, 32], body: [24, 19, 4, 13], kind: 'swimmer' },
   aviao: { key: 'enemy-aviao', frame: [32, 32], body: [24, 13, 4, 19], kind: 'floater', amp: [72, 12] },
 };
 
@@ -73,6 +75,12 @@ export const LEVELS = [
     id: 'dormir', name: 'Hora de Dormir', map: dormir, enemy: 'ovelha',
     music: 'musica-menu',
     sky: '#6847a4', tiles: 'tiles-dormir', mola: 'mola-dormir', bg: 'bg-dormir',
+  },
+  {
+    id: 'natacao', name: 'Escolinha de Natação', map: natacao, enemy: 'peixe',
+    music: 'musica-ar-livre',
+    sky: '#8bbbb3', tiles: 'tiles-natacao', mola: 'mola-natacao', bg: 'bg-natacao',
+    water: 0x2fb8e0,
   },
 ];
 

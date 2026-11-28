@@ -36,6 +36,16 @@ export const BALL = {
   maxAimSpeedY: 260 * U, // limite da inclinacao da mira
 };
 
+// piscinas ('~' no mapa): o Raul nada em vez de cair
+export const SWIM = {
+  surfaceDrop: 8 * U, // a agua fica um pouco abaixo do topo da borda
+  enterDepth: 4 * U, // quanto o pe precisa afundar para comecar a nadar
+  floatDepth: 6 * U, // altura de nado: o pe fica isso abaixo da superficie (boia na linha d'agua)
+  speed: 80 * U, // mais devagar que andando
+  leapJump: 0.85, // pulo para fora da agua (A), em relacao ao pulo normal
+  climbJump: 0.75, // impulso automatico ao encostar na borda com o direcional apertado
+};
+
 export const DOG = {
   followGap: 22 * U, // distancia em px que o cachorro mantem do Raul
   sitAfter: 1200,

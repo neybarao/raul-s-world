@@ -50,6 +50,8 @@ export default class BootScene extends Phaser.Scene {
     const f = (key, frames) => frames.map((frame) => ({ key, frame }));
     a.create({ key: 'raul-idle', frames: f('raul', [0, 16]), frameRate: 2, repeat: -1 });
     a.create({ key: 'raul-run', frames: f('raul', [1, 2, 3, 4, 5, 6, 7, 8]), frameRate: 14, repeat: -1 });
+    a.create({ key: 'raul-swim', frames: f('raul', [17, 18, 19, 20]), frameRate: 8, repeat: -1 });
+    a.create({ key: 'raul-float', frames: f('raul', [21, 22]), frameRate: 2, repeat: -1 });
     a.create({ key: 'raul-jump', frames: f('raul', [9]) });
     a.create({ key: 'raul-fall', frames: f('raul', [15]) });
     a.create({ key: 'raul-hurt', frames: f('raul', [10]) });

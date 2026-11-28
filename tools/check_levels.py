@@ -24,7 +24,9 @@ DT = 1 / 60
 
 def load(name):
     src = (ROOT / f"src/levels/{name}.js").read_text()
-    return re.findall(r"^  '(.*)',$", src, re.M)
+    rows = re.findall(r"^  '(.*)',$", src, re.M)
+    # agua de piscina: o Raul nada na superficie e sobe na borda; para a conta, vale como chao
+    return [r.replace("~", "#") for r in rows]
 
 
 class Sim:

@@ -29,6 +29,9 @@ BG_FILES = ["01-floresta", "02-aquario", "03-piscina-bolinhas", "04-parque-aquat
 ENEMY_KEYS = ["enemy", "enemy-aguaviva", "enemy-bola", "enemy-patinho", "enemy-caranguejo",
               "enemy-capivara", "enemy-aviao", "enemy-pombo", "enemy-ovelha"]
 GRASS_ONLY = {"tiles-quartel"}
+# fases novas (natacao e neve no Chile): arquivos proprios, 2 por folha
+NEW_FASES = ["natacao", "chile"]
+NEW_BG_FILES = ["10-escola-natacao", "11-neve-chile"]
 TILE_KEYS = ["tiles", "tiles-aquario", "tiles-bolinhas", "tiles-parque", "tiles-praia",
              "tiles-quartel", "tiles-escolinha", "tiles-italia", "tiles-dormir"]
 
@@ -146,7 +149,7 @@ def body_of(frame):
 
 def backgrounds():
     out = ROOT / "art/backgrounds"
-    for fase, name in zip(FASES, BG_FILES):
+    for fase, name in zip(FASES + NEW_FASES, BG_FILES + NEW_BG_FILES):
         a = np.array(Image.open(SRC / "cenarios" / f"{name}.png").convert("RGB")).astype(int)
         lit = a.mean(axis=(1, 2)) > 12
         y0, y1 = runs(lit, 50, 4)[0]
@@ -157,21 +160,23 @@ def backgrounds():
         print("fundo", fase, band.size)
 
 
-def enemies():
-    img, mask = load_rgba(SRC / "inimigos/inimigos-9-tipos.png")
+def enemies(path="inimigos/inimigos-9-tipos.png", keys=None):
+    keys = keys or ENEMY_KEYS
+    img, mask = load_rgba(SRC / path)
     img = Image.fromarray(img)
-    cells = grid(mask, 9, 3, 6)
-    for key, row in zip(ENEMY_KEYS, cells):
+    cells = grid(mask, len(keys), 3, 6)
+    for key, row in zip(keys, cells):
         frames = fit_frames(img, mask, row, (T, T), ref=[0, 1])
         strip(frames).save(A / f"{key}.png")
         print("inimigo", key, "body", body_of(frames[0]))
 
 
-def molas():
-    img, mask = load_rgba(SRC / "objetos/molas-9-fases.png")
+def molas(path="objetos/molas-9-fases.png", fases=None):
+    fases = fases or FASES
+    img, mask = load_rgba(SRC / path)
     img = Image.fromarray(img)
-    cells = grid(mask, 9, 2, 6)
-    for fase, row in zip(FASES, cells):
+    cells = grid(mask, len(fases), 2, 6)
+    for fase, row in zip(fases, cells):
         strip(fit_frames(img, mask, row, (T, 24))).save(A / f"mola-{fase}.png")
         print("mola", fase)
 
@@ -201,16 +206,17 @@ def split3(profile, windows):
     return [(0, cuts[0][0]), (cuts[0][1], cuts[1][0]), (cuts[1][1], n)]
 
 
-def tilesets():
-    img, mask = load_rgba(SRC / "tiles/tilesets-9-fases.png")
+def tilesets(path="tiles/tilesets-9-fases.png", keys=None, n_cols=3):
+    keys = keys or TILE_KEYS
+    img, mask = load_rgba(SRC / path)
     img = Image.fromarray(img)
     brows = runs(mask.sum(1) > 0, 40, 12)
     bcols = runs(mask.sum(0) > 0, 40, 12)
-    assert len(brows) == 3 and len(bcols) == 3, (brows, bcols)
+    assert len(brows) * len(bcols) >= len(keys), (brows, bcols)
     # ordem do jogo: topo, terra, topo esq, topo dir, terra esq, terra dir, plataforma esq/meio/dir
     order = [(0, 1), (1, 1), (0, 0), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)]
-    for n, key in enumerate(TILE_KEYS):
-        (by0, by1), (bx0, bx1) = brows[n // 3], bcols[n % 3]
+    for n, key in enumerate(keys):
+        (by0, by1), (bx0, bx1) = brows[n // n_cols], bcols[n % n_cols]
         m = mask[by0:by1, bx0:bx1]
         rs = split3(m.sum(1), [(0.25, 0.5), (0.55, 0.85)])
         cs = split3(m.sum(0), [(0.22, 0.45), (0.55, 0.78)])
@@ -485,6 +491,89 @@ def raul_poses():
     print("poses originais refeitas: 9 quadros")
 
 
+def pool_deck(tiles):
+    """O chao da natacao veio desenhado como piscina cheia (agua azul). Para o Raul andar na borda,
+    o recheio vira piso de azulejo branco com rejunte azul claro; o topo (borda arredondada e faixa
+    xadrez) continua o do ChatGPT, mas a parte de baixo dele tambem vira azulejo."""
+    def tile(edge_l=False, edge_r=False):
+        t = Image.new("RGBA", (T, T), (244, 248, 252, 255))
+        px = t.load()
+        for y in range(T):
+            for x in range(T):
+                if x % 16 == 15 or y % 16 == 15:
+                    px[x, y] = (178, 214, 234, 255)       # rejunte
+                elif x % 16 == 0 or y % 16 == 0:
+                    px[x, y] = (255, 255, 255, 255)       # brilho do azulejo
+                elif (x % 16) + (y % 16) > 24:
+                    px[x, y] = (226, 236, 246, 255)       # sombra suave no canto
+        for y in range(T):
+            if edge_l:
+                px[0, y] = (40, 70, 120, 255); px[1, y] = (200, 220, 236, 255)
+            if edge_r:
+                px[T - 1, y] = (40, 70, 120, 255); px[T - 2, y] = (200, 220, 236, 255)
+        return t
+    fill, fill_l, fill_r = tile(), tile(edge_l=True), tile(edge_r=True)
+    out = list(tiles)
+    # topo: mantem a metade de cima (borda + xadrez) e completa embaixo com azulejo
+    for i, base in ((0, fill), (2, fill_l), (3, fill_r)):
+        t = base.copy()
+        t.paste(tiles[i].crop((0, 0, T, T // 2)), (0, 0))
+        out[i] = t
+    out[1], out[4], out[5] = fill, fill_l, fill_r
+    return out
+
+
+def new_levels():
+    """Natacao e Neve no Chile: inimigos, molas e tiles (uma folha com as 2 fases cada)."""
+    enemies("inimigos/escola-natacao-neve-chile.png", ["enemy-peixe", "enemy-pinguim"])
+    molas("objetos/molas-escola-natacao-neve-chile.png", NEW_FASES)
+    # nesta folha os tiles vieram bem separados: cada celula da grade (3 linhas x 6 colunas) e um tile
+    img, mask = load_rgba(SRC / "tiles/escola-natacao-neve-chile.png")
+    img = Image.fromarray(img)
+    rows = runs(mask.sum(1) > 0, 8, 3)
+    cols = runs(mask.sum(0) > 0, 8, 3)
+    assert len(rows) == 3 and len(cols) == 6, (rows, cols)
+    order = [(0, 1), (1, 1), (0, 0), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)]
+    for n, key in enumerate(["tiles-natacao", "tiles-chile"]):
+        tiles = []
+        for r, c in order:
+            (y0, y1), (x0, x1) = rows[r], cols[n * 3 + c]
+            tiles.append(shrink(img.crop(bbox(mask, (x0, y0, x1, y1))), (T, T), 32))
+        if key == "tiles-natacao":
+            tiles = pool_deck(tiles)
+        extrude(tiles).save(A / f"{key}.png")
+        print("tiles", key)
+
+
+def raul_swim():
+    """Acrescenta ao sprites/raul.png: 17-20 nadando, 21-22 boiando parado (boia de patinho).
+    Escala: a mesma da folha de corrida nova (cabeca do mesmo tamanho)."""
+    base = SRC / "personagens/raul"
+    img1, m1, c1 = cells_of(base / "natacao-4-quadros.png", min_gap=2)
+    img2, m2, c2 = cells_of(base / "flutuando-boia-2-quadros.png", min_gap=2)
+    assert len(c1) == 4 and len(c2) == 2, (len(c1), len(c2))
+    fw, fh = RAUL_FRAME
+    width_target = fw - 4  # o nadador deitado ocupa a largura do quadro
+    frames = []
+    for img, m, cells in ((img1, m1, c1), (img2, m2, c2)):
+        bbs = [bbox(m, c) for c in cells]
+        k = width_target / max(b[2] - b[0] for b in bbs)
+        for b in bbs:
+            crop = img.crop(b)
+            w, h = round(crop.width * k), round(crop.height * k)
+            f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+            f.alpha_composite(shrink(crop, (w, h), 64), ((fw - w) // 2, fh - h))
+            frames.append(f)
+    sheet = Image.open(A / "sprites/raul.png")
+    n = 17
+    out = Image.new("RGBA", (fw * (n + len(frames)), fh), (0, 0, 0, 0))
+    out.paste(sheet.crop((0, 0, fw * n, fh)), (0, 0))
+    for i, f in enumerate(frames):
+        out.alpha_composite(f, ((n + i) * fw, 0))
+    out.save(A / "sprites/raul.png")
+    print("raul nadando:", len(frames), "quadros (17-22)")
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
@@ -494,6 +583,8 @@ if __name__ == "__main__":
     raul()
     raul_run()
     raul_poses()
+    raul_swim()
+    new_levels()
     dog()
     small_things()
     faces()

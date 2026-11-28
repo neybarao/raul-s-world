@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { TILE, U, PLAYER, ENEMY, DOG, VIEW, BALL } from '../config.js';
+import { TILE, U, PLAYER, ENEMY, DOG, VIEW, BALL, SWIM } from '../config.js';
 import { touch, layout, computeLayout } from '../controls.js';
 import { playMusic, setMusicPaused } from '../music.js';
 import { levelById, ENEMIES } from '../levels/index.js';
@@ -40,12 +40,15 @@ export default class GameScene extends Phaser.Scene {
     this.throwUntil = 0;
     this.invulnerableUntil = 0;
     this.knockbackUntil = 0;
+    this.swimming = false;
+    this.leaping = false;
 
     this.physics.world.setBounds(0, 0, this.levelW, this.levelH + 200 * U);
     this.physics.world.setBoundsCollision(true, true, false, false);
 
     this.buildBackground();
     this.buildTilemap();
+    this.buildPools();
     this.spawnEntities();
     this.setupCamera();
     this.setupKeyboard();
@@ -135,6 +138,36 @@ export default class GameScene extends Phaser.Scene {
     }).setDepth(-1);
   }
 
+  // piscinas: trechos marcados com '~' no mapa. O Raul nada neles em vez de cair.
+  buildPools() {
+    this.pools = [];
+    // um peixe ('e') em cima de agua tambem e agua
+    const water = (x, y) => this.cell(x, y) === '~' || (this.cell(x, y) === 'e' && this.cell(x, y + 1) === '~');
+    this.rows.forEach((row, y) => {
+      let x = 0;
+      while (x < row.length) {
+        if (water(x, y) && !water(x, y - 1)) {
+          const x0 = x;
+          while (x < row.length && water(x, y) && !water(x, y - 1)) x++;
+          this.pools.push({ x0: x0 * TILE, x1: x * TILE, top: y * TILE + SWIM.surfaceDrop });
+        } else x++;
+      }
+    });
+    if (!this.pools.length) return;
+    const color = this.level.water || 0x3fc6e0;
+    for (const pl of this.pools) {
+      // fundo da agua (atras de tudo) e uma camada transparente na frente, que "molha" o Raul
+      this.add.rectangle(pl.x0, pl.top, pl.x1 - pl.x0, this.levelH - pl.top + 200, color, 1).setOrigin(0, 0).setDepth(-1);
+      this.add.rectangle(pl.x0, pl.top + 6 * U, pl.x1 - pl.x0, this.levelH - pl.top + 200, color, 0.45).setOrigin(0, 0).setDepth(12);
+    }
+    this.poolWaves = this.add.graphics().setDepth(12);
+  }
+
+  poolAt(x, y) {
+    if (!this.pools) return null;
+    return this.pools.find((pl) => x >= pl.x0 && x < pl.x1 && y > pl.top) || null;
+  }
+
   spawnEntities() {
     this.coins = this.physics.add.staticGroup();
     this.molas = this.physics.add.staticGroup();
@@ -203,7 +236,13 @@ export default class GameScene extends Phaser.Scene {
     e.kind = def.kind;
     e.dir = -1;
     e.play(`${def.key}-walk`);
-    if (e.kind === 'floater') {
+    if (e.kind === 'swimmer') {
+      // peixe: nada na superficie da piscina, indo e voltando entre as bordas
+      e.body.allowGravity = false;
+      e.body.moves = false;
+      e.pool = this.poolAt(cx, bottom - 2) || this.pools[0];
+      e.setPosition(cx, e.pool.top + 10 * U);
+    } else if (e.kind === 'floater') {
       // a agua-viva e movida pelo codigo (sobe e desce), sem gravidade
       e.body.allowGravity = false;
       e.body.moves = false;
@@ -262,6 +301,7 @@ export default class GameScene extends Phaser.Scene {
     this.updateBalls(delta);
     this.updateDog(delta);
     if (this.waves) this.drawWaves(time);
+    if (this.poolWaves) this.drawPoolWaves(time);
     const cam = this.cameras.main;
     if (this.ending === 'hug') cam.stopFollow();
     else cam.followOffset.x = Phaser.Math.Linear(cam.followOffset.x, -this.facing * this.lookAhead, 0.04);
@@ -287,6 +327,7 @@ export default class GameScene extends Phaser.Scene {
     const dt = delta / 16.67;
 
     if (onGround) this.lastGroundedAt = time;
+    if (this.pools && this.pools.length && this.updateSwim(time, delta, input)) return;
 
     let dir = 0;
     if (input.left) dir -= 1;
@@ -332,11 +373,81 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // Nadando: sem gravidade, boia na superficie, anda mais devagar. A (pular) salta para fora da agua;
+  // encostando na borda com o direcional apertado, ele sobe sozinho. Retorna true enquanto nada.
+  updateSwim(time, delta, input) {
+    const p = this.player;
+    const body = p.body;
+    if (this.leaping && body.velocity.y >= 0) this.leaping = false;
+    const pool = !this.leaping && this.poolAt(p.x, body.bottom - SWIM.enterDepth);
+    if (!pool) {
+      if (this.swimming) {
+        this.swimming = false;
+        body.setAllowGravity(true);
+      }
+      return false;
+    }
+    if (!this.swimming) {
+      this.swimming = true;
+      body.setAllowGravity(false);
+      body.setVelocityY(Math.min(body.velocity.y, 120 * U) * 0.3);
+      this.splash(p.x, pool.top);
+    }
+    const dt = delta / 16.67;
+    let dir = 0;
+    if (input.left) dir -= 1;
+    if (input.right) dir += 1;
+    if (dir !== 0) this.facing = dir;
+    // boia: mola suave que leva o corpo ate a altura de nado
+    const target = pool.top + SWIM.floatDepth;
+    const t = 1 - Math.pow(1 - 0.12, dt);
+    body.setVelocityY(Phaser.Math.Linear(body.velocity.y, (target - body.bottom) * 5, t));
+    if (time > this.knockbackUntil) {
+      body.setVelocityX(Phaser.Math.Linear(body.velocity.x, dir * SWIM.speed, 1 - Math.pow(1 - 0.12, dt)));
+    }
+    const atEdge = (dir < 0 && body.blocked.left) || (dir > 0 && body.blocked.right);
+    const jumpTap = input.jump && !this.prevJumpHeld;
+    if (jumpTap || atEdge) {
+      this.swimming = false;
+      this.leaping = true;
+      body.setAllowGravity(true);
+      body.setVelocityY(-PLAYER.jumpVelocity * (atEdge ? SWIM.climbJump : SWIM.leapJump));
+      this.splash(p.x, pool.top);
+    }
+    this.prevJumpHeld = input.jump;
+    if (input.throw && !this.prevThrowHeld) this.throwBall(time);
+    this.prevThrowHeld = input.throw;
+    p.setFlipX(this.facing < 0);
+    if (time < this.knockbackUntil + 150) p.play('raul-hurt', true);
+    else if (Math.abs(body.velocity.x) > 10 * U) p.play('raul-swim', true);
+    else p.play('raul-float', true);
+    return this.swimming;
+  }
+
+  splash(x, top) {
+    for (let i = 0; i < 6; i++) {
+      const d = this.add.rectangle(x, top, 3 * U, 3 * U, 0xffffff, 0.9).setDepth(13);
+      this.tweens.add({
+        targets: d, x: x + (i - 2.5) * 6 * U, y: top - (10 + (i % 3) * 6) * U, alpha: 0,
+        duration: 380, ease: 'Quad.out', onComplete: () => d.destroy(),
+      });
+    }
+  }
+
   updateEnemies() {
     const t = this.time.now;
     this.enemies.children.each((e) => {
       if (!e.active || e.dead) return;
       const b = e.body;
+      if (e.kind === 'swimmer') {
+        const pl = e.pool;
+        const nx = e.x + e.dir * ENEMY.speed * 0.016;
+        if (nx < pl.x0 + 14 * U) e.dir = 1;
+        else if (nx > pl.x1 - 14 * U) e.dir = -1;
+        e.setPosition(e.x + e.dir * ENEMY.speed * 0.016, pl.top + 10 * U + Math.sin(t / 300 + e.x) * 2 * U);
+        e.setFlipX(e.dir > 0);
+        return;
+      }
       if (e.kind === 'floater') {
         const [ax, ay] = this.enemyDef.amp || [28, 26];
         e.setPosition(e.baseX + Math.sin(t / 1600 + e.phase) * ax * U, e.baseY + Math.sin(t / 650 + e.phase) * ay * U);
@@ -422,6 +533,18 @@ export default class GameScene extends Phaser.Scene {
     for (let x = x0; x < cam.worldView.right + 16 * U; x += 8 * U) {
       const h = Math.round((Math.sin(x / 40 + time / 300) + 1) * 2) * U;
       g.fillRect(x, this.waterTop - h, 8 * U, 2 * U);
+    }
+  }
+
+  drawPoolWaves(time) {
+    const g = this.poolWaves.clear().fillStyle(0xffffff, 0.7);
+    const cam = this.cameras.main.worldView;
+    for (const pl of this.pools) {
+      if (pl.x1 < cam.x || pl.x0 > cam.right) continue;
+      for (let x = pl.x0; x < pl.x1; x += 8 * U) {
+        const h = Math.round((Math.sin(x / 40 + time / 300) + 1) * 1.5) * U;
+        g.fillRect(x, pl.top - h, Math.min(8 * U, pl.x1 - x), 2 * U);
+      }
     }
   }
 
@@ -568,6 +691,8 @@ export default class GameScene extends Phaser.Scene {
     this.hurt();
     // volta para o ultimo ponto seguro; se acabaram os coracoes, ele chora la
     const r = this.respawnPoint;
+    this.swimming = false;
+    this.player.body.setAllowGravity(true);
     this.player.body.reset(r.x, r.y);
     this.dog.setPosition(r.x - DOG.followGap, r.y);
     this.dogTrail.length = 0;
@@ -693,6 +818,13 @@ export default class GameScene extends Phaser.Scene {
   // Sem morte: quando acabam os coracoes, o Raul senta no chao e chora.
   gameOver() {
     this.state = 'over';
+    if (this.swimming) {
+      this.swimming = false;
+      const r = this.respawnPoint;
+      this.player.body.setAllowGravity(true);
+      this.player.body.reset(r.x, r.y);
+      this.cameras.main.centerOn(r.x, r.y);
+    }
     this.cryStarted = false;
     this.tweens.killTweensOf(this.player);
     this.player.setAlpha(1);
