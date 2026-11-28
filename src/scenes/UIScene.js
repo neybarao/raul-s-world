@@ -249,17 +249,19 @@ export default class UIScene extends Phaser.Scene {
     this.grillePos = null;
     if (!hasTouch) return;
     if (portrait) {
+      // as pecas sao de alta resolucao, entao k pode ser fracionario: usa o painel inteiro.
+      // Grade (em unidades k): cruz 44, botoes 32 (com o aro), START 32x14, grade do alto-falante 22x14.
       const top = h - ch;
       const usable = ch - layout.safeBottom;
-      const k = Math.max(1, Math.floor(Math.min((usable * 0.6) / 41, (w * 0.34) / 41, (w * 0.235) / 31)));
-      const cy = top + Math.max(23 * k, usable * 0.42);
+      const k = Math.min((usable - 8 * layout.dpr) / 80, (w * 0.3) / 44);
+      const cy = top + usable * 0.42;
       this.k = k;
-      this.pad = { x: w * 0.23, y: cy, size: 20.5 * k };
-      this.btns.push({ id: 'run', x: w * 0.635, y: cy + 7 * k, r: 11.5 * k });
-      this.btns.push({ id: 'jump', x: w * 0.845, y: cy - 7 * k, r: 11.5 * k });
-      const low = Math.min(cy + 27 * k, top + usable - 7 * k);
-      this.start = { x: w * 0.43, y: low, w: 26 * k, h: 9 * k };
-      this.grillePos = { x: w * 0.845 + 11 * k, y: low + 6 * k };
+      this.pad = { x: w * 0.25, y: cy, size: 22 * k };
+      this.btns.push({ id: 'run', x: w * 0.63, y: cy + 8 * k, r: 16 * k });
+      this.btns.push({ id: 'jump', x: w * 0.85, y: cy - 8 * k, r: 16 * k });
+      const low = Math.min(cy + 36 * k, top + usable - 9 * k);
+      this.start = { x: w * 0.44, y: low, w: 30 * k, h: 12 * k };
+      this.grillePos = { x: w * 0.85 + 11 * k, y: low + 7 * k };
     } else {
       const k = Math.max(1, Math.floor(Math.min(h * 0.26, 160 * layout.dpr) / 41));
       this.k = k;
