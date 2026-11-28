@@ -574,6 +574,49 @@ def raul_swim():
     print("raul nadando:", len(frames), "quadros (17-22)")
 
 
+def controls():
+    """Controles novos (ChatGPT) no atlas controls.png, com os mesmos nomes e tamanhos de quadro
+    de antes (o layout do UIScene nao muda). As letras A/B e o fundo do console continuam os de antes."""
+    import json
+    img, mask = load_rgba(SRC / "ui/controles-estados.png")
+    img = Image.fromarray(img)
+    rows = runs(mask.sum(1) > 0, 8, 10)
+    assert len(rows) >= 3, rows
+    pad_r, btn_r, start_r = rows[0], rows[1], rows[-1]
+    pads = [(x0, pad_r[0], x1, pad_r[1]) for x0, x1 in runs(mask[pad_r[0]:pad_r[1]].sum(0) > 0, 8, 6)]
+    # botoes: so o circulo (as letras ficam numa faixa mais abaixo, separada por verde)
+    bands = runs(mask[btn_r[0]:btn_r[1]].sum(1) > 0, 8, 3)
+    by0, by1 = btn_r[0] + bands[0][0], btn_r[0] + bands[0][1]
+    btns = [(x0, by0, x1, by1) for x0, x1 in runs(mask[by0:by1].sum(0) > 0, 8, 6)]
+    starts = [(x0, start_r[0], x1, start_r[1]) for x0, x1 in runs(mask[start_r[0]:start_r[1]].sum(0) > 0, 8, 6)]
+    assert len(pads) == 5 and len(btns) == 4 and len(starts) == 3, (len(pads), len(btns), len(starts))
+
+    def piece(box, size, colors=24):
+        return shrink(img.crop(bbox(mask, box)), size, colors)
+
+    atlas_json = json.loads((A / "controls.json").read_text())
+    old = Image.open(A / "controls.png").convert("RGBA")
+    new = old.copy()
+    frames = atlas_json["frames"]
+
+    def put(name, im):
+        f = frames[name]["frame"]
+        new.paste(Image.new("RGBA", (f["w"], f["h"]), (0, 0, 0, 0)), (f["x"], f["y"]))
+        new.alpha_composite(im.resize((f["w"], f["h"]), Image.NEAREST) if im.size != (f["w"], f["h"]) else im, (f["x"], f["y"]))
+
+    for name, box in zip(["dpad", "dpad-left", "dpad-right", "dpad-up", "dpad-down"], pads):
+        put(name, piece(box, (44, 44)))
+    # A e B tem o mesmo desenho: usa o A solto e o A apertado para os dois
+    up, down = piece(btns[0], (32, 32)), piece(btns[1], (32, 32))
+    for name, im in (("btn-ring", up), ("btn-ring-down", down), ("btn", up), ("btn-down", down)):
+        put(name, im)
+    put("start", piece(starts[0], (32, 14)))
+    put("start-down", piece(starts[1], (32, 14)))
+    put("grille", piece(starts[2], (22, 14)))
+    new.save(A / "controls.png")
+    print("controles novos")
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
@@ -585,6 +628,7 @@ if __name__ == "__main__":
     raul_poses()
     raul_swim()
     new_levels()
+    controls()
     dog()
     small_things()
     faces()

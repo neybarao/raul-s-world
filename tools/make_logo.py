@@ -11,21 +11,21 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "art/concept/logo-source.jpg"
+SRC = ROOT / "art/chatgpt/ui/logo-raul-aventureiro.png"  # logo nova (ChatGPT); a antiga: art/concept/logo-source.jpg
 OUT = ROOT / "public/assets/logo.png"
-PIXEL = 6        # tamanho aproximado de cada pixel da arte original
+WIDTH = 160      # largura final em pixels da arte (ampliada em escala inteira no menu)
 COLORS = 32
 
 
 def main():
     a = np.asarray(Image.open(SRC).convert("RGB")).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    green = (g > 140) & (g > r + 60) & (g > b + 60)
+    green = (g > 120) & (g > r * 1.45) & (g > b * 1.45)
     rgba = np.dstack([a, np.where(green, 0, 255)]).astype(np.uint8)
     img = Image.fromarray(rgba, "RGBA")
     img = img.crop(img.getbbox())
     w, h = img.size
-    small = img.resize((round(w / PIXEL), round(h / PIXEL)), Image.BOX)
+    small = img.resize((WIDTH, round(h * WIDTH / w)), Image.BOX)
     s = np.asarray(small).astype(float)
     alpha = s[..., 3] > 140
     # tira o verde que vazou na borda (mistura com o fundo) puxando para a cor do contorno
