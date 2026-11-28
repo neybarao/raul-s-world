@@ -27,7 +27,7 @@ def make(level, bg, tiles):
     canvas = Image.new("RGBA", (384, 216), (90, 168, 232, 255))
     if bg:
         img = Image.open(A / "bg" / f"{level}.png").convert("RGBA")
-        img = img.crop((0, 0, 512, 341)).resize((384, 256), Image.NEAREST)
+        img = img.crop((0, 0, round(img.height * 1.5), img.height)).resize((384, 256), Image.NEAREST)
         canvas.alpha_composite(img, (0, 216 - 256 + 30))
     else:
         hills = Image.open(A / "hills-far.png")
@@ -48,6 +48,6 @@ def make(level, bg, tiles):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     make("floresta", True, "tiles")
-    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia"):
+    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia"):  # dormir: quando a fase existir
         make(lv, True, f"tiles-{lv}")
     print("ok")

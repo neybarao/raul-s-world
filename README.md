@@ -29,6 +29,14 @@ cores das fotos de férias da família (só as paletas foram enviadas, não as f
 em `tools/build_levels.py`; a lista de fases e o visual de cada uma em `src/levels/index.js`.
 Legenda extra do mapa: `T` = mola. O recorde de moedas de cada fase fica guardado no aparelho.
 
+## Arte nova (ChatGPT, 28/11)
+Cenários, inimigos, molas, tiles e o final com a mamãe foram gerados no ChatGPT e ficam em
+`art/chatgpt/`. `tools/import_chatgpt.py` converte tudo para o jogo: recorta a faixa 3:1 dos
+cenários (sem distorcer, 420 px de altura, desenhados em escala 1), tira o fundo verde dos sprites,
+acha cada quadro pela grade e reduz com paleta limitada. Depois rode `tools/make_backgrounds.py`
+(espelha o fundo e aplica uma névoa leve que separa o fundo das plataformas) e `tools/make_thumbs.py`.
+A versão anterior do jogo está guardada na branch `versao-classica-2026-11-28`.
+
 ## Logo
 "RAUL / AVENTUREIRO" no topo do seletor de fases. Gerada no Magnific (GPT 2.6) sobre fundo verde
 (`art/concept/logo-source.jpg`) e convertida em pixel art de verdade por `tools/make_logo.py`
@@ -110,7 +118,7 @@ desenhados por código (`tools/make_tiles.py`).
 |---|---|
 | `sprites/raul.png` | 15 quadros de 64×88 (parado, corrida 1 a 8, pulo, dano, choro 1, choro 2, arremesso preparando, arremesso soltando) |
 | `sprites/dog.png` | 13 quadros de 52×40 (parado, sentado, dormindo, corrida 1 a 10) |
-| `sprites/mamae.png` | 4 quadros de 88×112 (agachada 1 e 2, abraçando o Raul 1 e 2) |
+| `sprites/mamae.png` | 22 quadros de 96×120 (agachada 1 e 2, pegando o Raul, com ele no colo, abraço, abraço com coração, giro 1 a 16) |
 | `bolinhas.png` | 6 quadros de 18×18 (bolinhas de piscina arremessadas com o B; `tools/make_bolinhas.py`) |
-| `enemy.png` | 3 quadros de 32×28 (andando 1, andando 2, amassado) |
+| `enemy*.png` | 3 quadros de 32×32 por bicho (andando 1, andando 2, amassado) |
 | `tiles.png` | 9 tiles de 32×32, margem 1 e espaçamento 2 |

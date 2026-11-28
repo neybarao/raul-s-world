@@ -106,12 +106,11 @@ export default class GameScene extends Phaser.Scene {
       this.add.tileSprite(-400 * U, groundY, this.levelW + 800 * U, 192, 'hills-far').setOrigin(0, 1).setScrollFactor(0.2, 1);
       this.add.tileSprite(-400 * U, groundY, this.levelW + 800 * U, 192, 'trees-near').setOrigin(0, 1).setScrollFactor(0.45, 1);
     } else {
-      // fases das fotos: panorama do Magnific, em dobro, repetindo sem emenda
+      // panorama gerado no ChatGPT, em escala 1, repetindo sem emenda (espelhado em make_backgrounds.py)
       const src = this.textures.get(lv.bg).getSourceImage();
       this.add
-        .tileSprite(-400 * U, groundY + 40 * U, this.levelW + 800 * U, src.height * 2, lv.bg)
+        .tileSprite(-400 * U, groundY + 40 * U, this.levelW + 800 * U, src.height, lv.bg)
         .setOrigin(0, 1)
-        .setTileScale(2, 2)
         .setScrollFactor(0.3, 1);
     }
     if (lv.water) {
@@ -620,7 +619,7 @@ export default class GameScene extends Phaser.Scene {
     mom.play('mamae-hug');
     this.dogToMom();
     // pega no colo, gira duas voltas (animacao desenhada) e abraca
-    this.time.delayedCall(250, () => {
+    this.time.delayedCall(340, () => {
       mom.play('mamae-spin');
       mom.once('animationcomplete-mamae-spin', () => {
         mom.play('mamae-hug-love');

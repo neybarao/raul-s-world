@@ -12,13 +12,17 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "art/backgrounds"
 OUT = ROOT / "public/assets/bg"
-COLORS = 64
+COLORS = 96
+HAZE = (235, 244, 255)
+HAZE_AMOUNT = 0.12
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for src in sorted(SRC.glob("*.jpg")):
         img = Image.open(src).convert("RGB")
+        # nevoa leve: o fundo fica um pouco mais claro e menos contrastado que as plataformas
+        img = Image.blend(img, Image.new("RGB", img.size, HAZE), HAZE_AMOUNT)
         # tira o ruido de JPEG antes de reduzir as cores
         q = img.quantize(colors=COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
         mirrored = Image.new("RGB", (q.width * 2, q.height))

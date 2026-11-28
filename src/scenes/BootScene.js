@@ -17,7 +17,7 @@ export default class BootScene extends Phaser.Scene {
 
     this.load.spritesheet('raul', asset('sprites/raul.png'), { frameWidth: 64, frameHeight: 88 });
     this.load.spritesheet('dog', asset('sprites/dog.png'), { frameWidth: 52, frameHeight: 40 });
-    this.load.spritesheet('enemy', asset('enemy.png'), { frameWidth: 32, frameHeight: 28 });
+    this.load.spritesheet('enemy', asset('enemy.png'), { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet('hearts', asset('hearts.png'), { frameWidth: 18, frameHeight: 16 });
     this.load.spritesheet('raul-faces', asset('sprites/raul-faces.png'), { frameWidth: 56, frameHeight: 56 });
     // musicas (geradas no Magnific)
@@ -28,7 +28,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.atlas('controls', asset('controls.png'), asset('controls.json'));
     this.load.image('logo', asset('logo.png'));
     this.load.spritesheet('bolinhas', asset('bolinhas.png'), { frameWidth: 18, frameHeight: 18 });
-    this.load.spritesheet('mamae', asset('sprites/mamae.png'), { frameWidth: 88, frameHeight: 112 });
+    this.load.spritesheet('mamae', asset('sprites/mamae.png'), { frameWidth: 96, frameHeight: 120 });
     this.load.image('tiles', asset('tiles.png'));
     // fases novas: chao, fundo, mola e inimigo de cada uma
     for (const lv of LEVELS) {
@@ -54,11 +54,12 @@ export default class BootScene extends Phaser.Scene {
     a.create({ key: 'raul-fall', frames: f('raul', [9]) });
     a.create({ key: 'raul-hurt', frames: f('raul', [10]) });
     a.create({ key: 'raul-cry', frames: f('raul', [11, 12]), frameRate: 3, repeat: -1 });
+    // mamae (ChatGPT): 0-1 agachada de bracos abertos, 2 pegando o Raul, 3 com ele no colo,
+    // 4 abraco, 5 abraco com coracao, 6-21 giro de uma volta (roda 2 voltas)
     a.create({ key: 'mamae-wait', frames: f('mamae', [0, 1]), frameRate: 2, repeat: -1 });
-    a.create({ key: 'mamae-hug', frames: f('mamae', [2]) });
-    a.create({ key: 'mamae-hug-love', frames: f('mamae', [3]) });
-    // giro: uma volta em 16 quadros, desenhada a partir de um video do Magnific; roda 2 voltas
-    a.create({ key: 'mamae-spin', frames: f('mamae', Array.from({ length: 16 }, (_, i) => 4 + i)), frameRate: 16, repeat: 1 });
+    a.create({ key: 'mamae-hug', frames: f('mamae', [2, 3]), frameRate: 6 });
+    a.create({ key: 'mamae-hug-love', frames: f('mamae', [4]) });
+    a.create({ key: 'mamae-spin', frames: f('mamae', Array.from({ length: 16 }, (_, i) => 6 + i)), frameRate: 16, repeat: 1 });
     a.create({ key: 'dog-run', frames: f('dog', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), frameRate: 20, repeat: -1 });
     a.create({ key: 'dog-stand', frames: f('dog', [0]) });
     a.create({ key: 'dog-sit', frames: f('dog', [1]) });
