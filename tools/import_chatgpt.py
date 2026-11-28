@@ -262,9 +262,128 @@ def mamae():
     print("mamae", len(chegada) + len(giro), "quadros")
 
 
+RAUL_FRAME = (64, 88)
+RAUL_HEIGHT = 68   # Raul parado (mesma altura de antes: a caixa de colisao do jogo continua valendo)
+DOG_FRAME = (52, 40)
+DOG_HEIGHT = 32    # cachorro parado
+
+
+def cells_of(path, min_gap=4, min_w=0):
+    """Celulas de uma folha de uma linha so: cada desenho separado por verde. Ignora pedacos
+    mais estreitos que min_w (ex.: a bolinha que ja saiu da mao no quadro de arremesso)."""
+    img, mask = load_rgba(path)
+    img = Image.fromarray(img)
+    rows = runs(mask.sum(1) > 0, 8, 6)
+    y0, y1 = rows[0][0], rows[-1][1]
+    cols = [c for c in runs(mask[y0:y1].sum(0) > 0, 8, min_gap) if c[1] - c[0] >= min_w]
+    return img, mask, [(x0, y0, x1, y1) for x0, x1 in cols]
+
+
+def scaled(img, mask, boxes, frame, ref_box, height, colors=64):
+    """Mesma escala para todos (o quadro ref_box fica com height px), alinhados pelo chao."""
+    fw, fh = frame
+    rb = bbox(mask, ref_box)
+    k = height / (rb[3] - rb[1])
+    out = []
+    for b in boxes:
+        bb = bbox(mask, b)
+        crop = img.crop(bb)
+        kk = min(k, (fw - 2) / crop.width, (fh - 1) / crop.height)
+        w, h = round(crop.width * kk), round(crop.height * kk)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (w, h), colors), ((fw - w) // 2, fh - h))
+        out.append(f)
+    return out
+
+
+def raul():
+    """sprites/raul.png, 17 quadros de 64x88: 0 parado, 1-8 corrida, 9 pulo, 10 dano, 11-12 choro,
+    13 arremesso preparando, 14 arremesso soltando, 15 queda, 16 parado respirando."""
+    base = SRC / "personagens/raul"
+    img1, m1, c1 = cells_of(base / "movimentos-basicos-1-idle-corrida-10-quadros.png")
+    img2, m2, c2 = cells_of(base / "movimentos-basicos-2-acoes-7-quadros.png", min_gap=2, min_w=80)
+    assert len(c1) == 10 and len(c2) == 7, (len(c1), len(c2))
+    a = scaled(img1, m1, c1, RAUL_FRAME, c1[0], RAUL_HEIGHT)
+    # a folha 2 tem o Raul desenhado maior: a escala dela vem do quadro "soltando a bolinha",
+    # em que ele esta de pe como no parado
+    rb = bbox(m2, c2[6])
+    k = RAUL_HEIGHT / (rb[3] - rb[1])
+    fw, fh = RAUL_FRAME
+    b = []
+    for box in c2:
+        bb = bbox(m2, box)
+        crop = img2.crop(bb)
+        kk = min(k, (fw - 2) / crop.width, (fh - 1) / crop.height)
+        w, h = round(crop.width * kk), round(crop.height * kk)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (w, h), 64), ((fw - w) // 2, fh - h))
+        b.append(f)
+    jump, fall, hurt, cry1, cry2, throw1, throw2 = b
+    frames = [a[0]] + a[2:10] + [jump, hurt, cry1, cry2, throw1, throw2, fall, a[1]]
+    strip(frames).save(A / "sprites/raul.png")
+    print("raul", len(frames), "quadros")
+
+
+def dog():
+    """sprites/dog.png, 15 quadros de 52x40: 0 parado, 1 sentado, 2 dormindo, 3-10 corrida,
+    11 parado (orelhas), 12 dormindo respirando, 13-14 sentado abanando o rabo."""
+    base = SRC / "personagens/cachorrinho"
+    img, m, c = cells_of(base / "movimentos-basicos-12-quadros.png", min_gap=3)
+    assert len(c) == 12, len(c)
+    rb = bbox(m, c[0])
+    k = DOG_HEIGHT / (rb[3] - rb[1])
+    fw, fh = DOG_FRAME
+
+    def put(im, mask, box):
+        bb = bbox(mask, box)
+        crop = im.crop(bb)
+        kk = min(k, (fw - 2) / crop.width, (fh - 1) / crop.height)
+        w, h = round(crop.width * kk), round(crop.height * kk)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (w, h), 32), ((fw - w) // 2, fh - h))
+        return f
+
+    basic = [put(img, m, b) for b in c]
+    # sentado: da folha de poses (mesmo cachorro, outra escala no desenho original)
+    img2, m2, c2 = cells_of(base / "poses-6-quadros.png", min_gap=3)
+    rb2 = bbox(m2, c2[0])  # sentado com a cabeca erguida: mais ou menos a altura do parado
+    k2 = DOG_HEIGHT / (rb2[3] - rb2[1])
+    sits = []
+    for box in c2[:2]:
+        bb = bbox(m2, box)
+        crop = img2.crop(bb)
+        w, h = round(crop.width * k2), round(crop.height * k2)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (min(w, fw - 2), min(h, fh - 1)), 32), ((fw - min(w, fw - 2)) // 2, fh - min(h, fh - 1)))
+        sits.append(f)
+    idle1, idle2, sleep1, sleep2 = basic[:4]
+    run = basic[4:12]
+    frames = [idle1, sits[0], sleep1] + run + [idle2, sleep2, sits[0], sits[1]]
+    strip(frames).save(A / "sprites/dog.png")
+    print("cachorro", len(frames), "quadros")
+
+
+def small_things():
+    """bolinhas.png (6 quadros 18x18, a bolinha girando) e hearts.png (cheio, vazio; 18x16)."""
+    img, mask = load_rgba(SRC / "itens/bolinhas-multicoloridas-e-coracoes.png")
+    img = Image.fromarray(img)
+    rows = runs(mask.sum(1) > 0, 8, 6)
+    balls, hearts = rows[0], rows[1]
+    bc = runs(mask[balls[0]:balls[1]].sum(0) > 0, 8, 4)
+    hc = runs(mask[hearts[0]:hearts[1]].sum(0) > 0, 8, 4)
+    bf = fit_frames(img, mask, [(x0, balls[0], x1, balls[1]) for x0, x1 in bc], (18, 18), pad=0)
+    hf = fit_frames(img, mask, [(x0, hearts[0], x1, hearts[1]) for x0, x1 in hc], (18, 16), pad=0)
+    strip(bf).save(A / "bolinhas.png")
+    strip(hf).save(A / "hearts.png")
+    print("bolinhas", len(bf), "coracoes", len(hf))
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
     molas()
     tilesets()
     mamae()
+    raul()
+    dog()
+    small_things()

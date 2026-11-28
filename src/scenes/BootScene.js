@@ -48,10 +48,10 @@ export default class BootScene extends Phaser.Scene {
   create() {
     const a = this.anims;
     const f = (key, frames) => frames.map((frame) => ({ key, frame }));
-    a.create({ key: 'raul-idle', frames: f('raul', [0]) });
+    a.create({ key: 'raul-idle', frames: f('raul', [0, 16]), frameRate: 2, repeat: -1 });
     a.create({ key: 'raul-run', frames: f('raul', [1, 2, 3, 4, 5, 6, 7, 8]), frameRate: 14, repeat: -1 });
     a.create({ key: 'raul-jump', frames: f('raul', [9]) });
-    a.create({ key: 'raul-fall', frames: f('raul', [9]) });
+    a.create({ key: 'raul-fall', frames: f('raul', [15]) });
     a.create({ key: 'raul-hurt', frames: f('raul', [10]) });
     a.create({ key: 'raul-cry', frames: f('raul', [11, 12]), frameRate: 3, repeat: -1 });
     // mamae (ChatGPT): 0-1 agachada de bracos abertos, 2 pegando o Raul, 3 com ele no colo,
@@ -60,10 +60,12 @@ export default class BootScene extends Phaser.Scene {
     a.create({ key: 'mamae-hug', frames: f('mamae', [2, 3]), frameRate: 6 });
     a.create({ key: 'mamae-hug-love', frames: f('mamae', [4]) });
     a.create({ key: 'mamae-spin', frames: f('mamae', Array.from({ length: 16 }, (_, i) => 6 + i)), frameRate: 16, repeat: 1 });
-    a.create({ key: 'dog-run', frames: f('dog', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), frameRate: 20, repeat: -1 });
-    a.create({ key: 'dog-stand', frames: f('dog', [0]) });
-    a.create({ key: 'dog-sit', frames: f('dog', [1]) });
-    a.create({ key: 'dog-sleep', frames: f('dog', [2]) });
+    a.create({ key: 'dog-run', frames: f('dog', [3, 4, 5, 6, 7, 8, 9, 10]), frameRate: 16, repeat: -1 });
+    a.create({ key: 'dog-stand', frames: f('dog', [0, 11]), frameRate: 2, repeat: -1 });
+    a.create({ key: 'dog-sit', frames: f('dog', [13, 14]), frameRate: 4, repeat: -1 });
+    a.create({ key: 'dog-sleep', frames: f('dog', [2, 12]), frameRate: 1.5, repeat: -1 });
+    // bolinha arremessada girando no ar
+    a.create({ key: 'ball-spin', frames: f('bolinhas', [0, 1, 2, 3, 4, 5]), frameRate: 14, repeat: -1 });
     for (const en of Object.values(ENEMIES)) {
       a.create({ key: `${en.key}-walk`, frames: a.generateFrameNumbers(en.key, { frames: [0, 1] }), frameRate: 5, repeat: -1 });
     }

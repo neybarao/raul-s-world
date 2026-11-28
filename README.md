@@ -116,9 +116,9 @@ desenhados por código (`tools/make_tiles.py`).
 
 | Arquivo | Quadros |
 |---|---|
-| `sprites/raul.png` | 15 quadros de 64×88 (parado, corrida 1 a 8, pulo, dano, choro 1, choro 2, arremesso preparando, arremesso soltando) |
-| `sprites/dog.png` | 13 quadros de 52×40 (parado, sentado, dormindo, corrida 1 a 10) |
+| `sprites/raul.png` | 17 quadros de 64×88 (parado, corrida 1 a 8, pulo, dano, choro 1, choro 2, arremesso preparando, arremesso soltando, queda, parado respirando) |
+| `sprites/dog.png` | 15 quadros de 52×40 (parado, sentado, dormindo, corrida 1 a 8, parado 2, dormindo 2, sentado abanando 1 e 2) |
 | `sprites/mamae.png` | 22 quadros de 96×120 (agachada 1 e 2, pegando o Raul, com ele no colo, abraço, abraço com coração, giro 1 a 16) |
-| `bolinhas.png` | 6 quadros de 18×18 (bolinhas de piscina arremessadas com o B; `tools/make_bolinhas.py`) |
+| `bolinhas.png` | 6 quadros de 18×18 (a bolinha arremessada com o B girando no ar) |
 | `enemy*.png` | 3 quadros de 32×32 por bicho (andando 1, andando 2, amassado) |
 | `tiles.png` | 9 tiles de 32×32, margem 1 e espaçamento 2 |

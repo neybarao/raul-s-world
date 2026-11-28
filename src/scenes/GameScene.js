@@ -493,6 +493,7 @@ export default class GameScene extends Phaser.Scene {
       vy = Phaser.Math.Clamp((ty - y - 0.5 * g * t * t) / t, -BALL.maxAimSpeedY, BALL.maxAimSpeedY);
     }
     const ball = this.balls.create(x, y, 'bolinhas', Phaser.Math.Between(0, 5));
+    ball.play({ key: 'ball-spin', startFrame: Phaser.Math.Between(0, 5) });
     ball.setDepth(11);
     ball.body.setCircle(8, 1, 1);
     ball.setBounce(BALL.bounce);
