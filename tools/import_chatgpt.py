@@ -550,10 +550,19 @@ def smooth_button():
         img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         c = N / 2
-        # aro (o buraco no plastico do console)
-        disc(d, c, c, N * 0.49, (150, 132, 120, 255))       # contorno do aro
-        disc(d, c, c, N * 0.47, (232, 222, 208, 255))       # aro claro
-        disc(d, c, c + N * 0.01, N * 0.40, (120, 96, 92, 255))  # sombra dentro do buraco
+        # buraco no plastico (inset): sem contorno; borda de baixo clara, sombra interna em cima
+        panel = (205, 189, 176)
+        disc(d, c, c + N * 0.012, N * 0.47, (232, 222, 210, 255))   # luz na borda de baixo do buraco
+        disc(d, c, c - N * 0.008, N * 0.465, (160, 144, 132, 255))  # sombra na borda de cima
+        disc(d, c, c, N * 0.455, (186, 170, 158, 255))              # fundo do buraco
+        sh = Image.new("RGBA", (N, N), (0, 0, 0, 0))                # sombra interna suave no alto
+        ImageDraw.Draw(sh).ellipse((c - N * 0.44, c - N * 0.47, c + N * 0.44, c + N * 0.05), fill=(90, 70, 62, 90))
+        mask = Image.new("L", (N, N), 0)
+        ImageDraw.Draw(mask).ellipse((c - N * 0.455, c - N * 0.455, c + N * 0.455, c + N * 0.455), fill=255)
+        sh = sh.filter(ImageFilter.GaussianBlur(N * 0.03))
+        sh.putalpha(Image.fromarray((np.array(sh.getchannel("A")) * (np.array(mask) / 255)).astype(np.uint8)))
+        img.alpha_composite(sh)
+        del panel
         # botao
         dy = N * 0.02 if pressed else 0
         rb = N * (0.36 if pressed else 0.375)
