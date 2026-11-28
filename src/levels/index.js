@@ -7,6 +7,7 @@ import praia from './praia.js';
 import quartel from './quartel.js';
 import escolinha from './escolinha.js';
 import italia from './italia.js';
+import dormir from './dormir.js';
 
 // faceRight: o desenho olha para a direita (as artes do ChatGPT olham todas para a esquerda)
 // tipos de inimigo:
@@ -20,6 +21,7 @@ export const ENEMIES = {
   caranguejo: { key: 'enemy-caranguejo', frame: [32, 32], body: [24, 14, 4, 18], kind: 'walker' },
   capivara: { key: 'enemy-capivara', frame: [32, 32], body: [24, 17, 4, 15], kind: 'walker' },
   pombo: { key: 'enemy-pombo', frame: [32, 32], body: [24, 21, 4, 11], kind: 'walker' },
+  ovelha: { key: 'enemy-ovelha', frame: [32, 32], body: [24, 25, 4, 7], kind: 'walker' },
   aviao: { key: 'enemy-aviao', frame: [32, 32], body: [24, 13, 4, 19], kind: 'floater', amp: [72, 12] },
 };
 
@@ -66,6 +68,11 @@ export const LEVELS = [
     id: 'italia', name: 'Itália', map: italia, enemy: 'pombo',
     music: 'musica-ar-livre',
     sky: '#449ceb', tiles: 'tiles-italia', mola: 'mola-italia', bg: 'bg-italia',
+  },
+  {
+    id: 'dormir', name: 'Hora de Dormir', map: dormir, enemy: 'ovelha',
+    music: 'musica-menu',
+    sky: '#6847a4', tiles: 'tiles-dormir', mola: 'mola-dormir', bg: 'bg-dormir',
   },
 ];
 

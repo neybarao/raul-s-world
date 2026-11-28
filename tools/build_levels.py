@@ -199,6 +199,31 @@ def italia():
     L.save("italia", "Italia")
 
 
+def dormir():
+    """Hora de Dormir: o quarto a noite. Pilhas de travesseiros e blocos de brinquedo para subir,
+    ovelhinhas sonambulas andando e um travesseiro fofo de mola. Fase calma, sem buracos fundos."""
+    L = Level()
+    L.ground(0, 24); L.put(3, G - 1, "P")
+    L.coins(range(7, 11), G - 2); L.put(14, G - 1, "e")
+    L.put(19, G - 1, "T"); L.arc(18, G - 8)
+    # pilha de travesseiros em degraus
+    L.ground(25, 28, 19); L.ground(29, 32, 17); L.coins(range(29, 33), 15)
+    L.ground(33, 36, 19); L.put(35, 18, "e")
+    # buraquinho estreito com bloquinhos por cima
+    L.plat(38, 40, 18); L.coins([38, 39, 40], 16)
+    L.ground(42, 60)
+    L.put(46, G - 1, "e"); L.plat(49, 53, 17); L.coins(range(49, 54), 16)
+    L.put(56, G - 1, "T"); L.plat(57, 61, 12); L.coins(range(57, 62), 11)
+    L.ground(63, 70, 19); L.put(67, 18, "e")
+    L.plat(72, 74, 17)
+    L.ground(76, 111)
+    L.coins(range(79, 84), G - 2); L.put(86, G - 1, "e")
+    L.ground(89, 92, 19); L.coins(range(89, 93), 17)
+    L.put(96, G - 1, "e"); L.coins(range(98, 102), G - 2)
+    L.put(106, G - 1, "F")
+    L.save("dormir", "Hora de Dormir")
+
+
 if __name__ == "__main__":
     italia()
     quartel()
@@ -207,3 +232,4 @@ if __name__ == "__main__":
     bolinhas()
     parque()
     praia()
+    dormir()

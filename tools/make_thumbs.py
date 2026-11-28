@@ -48,6 +48,6 @@ def make(level, bg, tiles):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     make("floresta", True, "tiles")
-    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia"):  # dormir: quando a fase existir
+    for lv in ("aquario", "bolinhas", "parque", "praia", "quartel", "escolinha", "italia", "dormir"):
         make(lv, True, f"tiles-{lv}")
     print("ok")
