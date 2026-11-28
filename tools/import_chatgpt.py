@@ -41,6 +41,15 @@ def load_rgba(path):
     green = (g > 200) & (r < 70) & (b < 70)
     # para achar a grade vale tambem o halo esverdeado em volta dos desenhos
     layout = (g > 120) & (g > r * 1.45) & (g > b * 1.45)
+    # halo: nos 3 pixels em volta do fundo, o verde que vazou do fundo e puxado para o tom do desenho
+    near = green.copy()
+    for _ in range(3):
+        n = near.copy()
+        n[1:] |= near[:-1]; n[:-1] |= near[1:]; n[:, 1:] |= near[:, :-1]; n[:, :-1] |= near[:, 1:]
+        near = n
+    spill = near & ~green & (g > np.maximum(r, b))
+    a = a.copy()
+    a[..., 1] = np.where(spill, np.maximum(r, b), g)
     rgba = np.dstack([a, np.where(green, 0, 255)]).astype(np.uint8)
     return rgba, ~layout
 
@@ -421,6 +430,31 @@ def icons():
     print("icones do app")
 
 
+def raul_run():
+    """Troca os quadros 1-8 de sprites/raul.png pela corrida refeita a partir da corrida original.
+    Mesma escala para os 8 e mesma linha de base da folha (preserva o sobe e desce do ciclo)."""
+    img, mask, cells = cells_of(SRC / "personagens/raul/corrida-original-8-quadros.png", min_gap=2)
+    assert len(cells) == 8, len(cells)
+    bbs = [bbox(mask, c) for c in cells]
+    sheet = Image.open(A / "sprites/raul.png")
+    # altura de referencia: a mediana da corrida que estava no jogo
+    hs = sorted((np.array(sheet.crop((i * 64, 0, i * 64 + 64, 88)).getchannel("A")) > 0).any(1).sum() for i in range(1, 9))
+    target = hs[len(hs) // 2]
+    src_h = sorted(b[3] - b[1] for b in bbs)[len(bbs) // 2]
+    k = target / src_h
+    base = max(b[3] for b in bbs)
+    fw, fh = RAUL_FRAME
+    for i, b in enumerate(bbs):
+        crop = img.crop(b)
+        w, h = round(crop.width * k), round(crop.height * k)
+        lift = round((base - b[3]) * k)
+        f = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        f.alpha_composite(shrink(crop, (w, h), 64), ((fw - w) // 2, fh - h - lift))
+        sheet.paste(f, ((i + 1) * 64, 0))
+    sheet.save(A / "sprites/raul.png")
+    print("corrida nova: 8 quadros, altura", target)
+
+
 if __name__ == "__main__":
     backgrounds()
     enemies()
@@ -428,6 +462,7 @@ if __name__ == "__main__":
     tilesets()
     mamae()
     raul()
+    raul_run()
     dog()
     small_things()
     faces()
