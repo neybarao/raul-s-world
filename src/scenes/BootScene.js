@@ -22,7 +22,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.spritesheet('hearts', asset('hearts.png'), { frameWidth: 18, frameHeight: 16 });
     this.load.spritesheet('raul-faces', asset('sprites/raul-faces.png'), { frameWidth: 56, frameHeight: 56 });
     // musicas (geradas no Magnific)
-    for (const m of ['menu', 'ar-livre', 'quartel']) this.load.audio(`musica-${m}`, asset(`music/${m}.mp3`));
+    for (const m of ['menu', 'ar-livre', 'quartel', 'floresta', 'aquario', 'bolinhas', 'praia', 'italia', 'dormir']) this.load.audio(`musica-${m}`, asset(`music/${m}.mp3`));
     this.load.image('coin', asset('sprites/coin.png'));
     this.load.spritesheet('hud-buttons', asset('hud-buttons.png'), { frameWidth: 30, frameHeight: 30 });
     this.load.spritesheet('hud-counter', asset('hud-counter.png'), { frameWidth: 12, frameHeight: 12 });

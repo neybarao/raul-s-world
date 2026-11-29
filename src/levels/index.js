@@ -32,18 +32,18 @@ export const ENEMIES = {
 export const LEVELS = [
   {
     id: 'floresta', name: 'Floresta', map: floresta, enemy: 'besouro',
-    music: 'musica-ar-livre',
+    music: 'musica-floresta',
     sky: '#0671f7', tiles: 'tiles', mola: 'mola-floresta', bg: 'bg-floresta',
   },
   {
     id: 'aquario', name: 'Aquário', map: aquario, enemy: 'aguaviva',
-    music: 'musica-ar-livre',
+    music: 'musica-aquario',
     sky: '#49c9cd', tiles: 'tiles-aquario', mola: 'mola-aquario', bg: 'bg-aquario',
     water: 0x2e7f8c, bubbles: true,
   },
   {
     id: 'bolinhas', name: 'Piscina de Bolinhas', map: bolinhas, enemy: 'bola',
-    music: 'musica-ar-livre',
+    music: 'musica-bolinhas',
     sky: '#0544ba', tiles: 'tiles-bolinhas', mola: 'mola-bolinhas', bg: 'bg-bolinhas',
   },
   {
@@ -54,7 +54,7 @@ export const LEVELS = [
   },
   {
     id: 'praia', name: 'Praia', map: praia, enemy: 'caranguejo',
-    music: 'musica-ar-livre',
+    music: 'musica-praia',
     sky: '#1ba4e7', tiles: 'tiles-praia', mola: 'mola-praia', bg: 'bg-praia',
     water: 0x3aa8c0,
   },
@@ -70,12 +70,12 @@ export const LEVELS = [
   },
   {
     id: 'italia', name: 'Itália', map: italia, enemy: 'pombo',
-    music: 'musica-ar-livre',
+    music: 'musica-italia',
     sky: '#449ceb', tiles: 'tiles-italia', mola: 'mola-italia', bg: 'bg-italia',
   },
   {
     id: 'dormir', name: 'Hora de Dormir', map: dormir, enemy: 'ovelha',
-    music: 'musica-menu',
+    music: 'musica-dormir',
     sky: '#6847a4', tiles: 'tiles-dormir', mola: 'mola-dormir', bg: 'bg-dormir',
   },
   {

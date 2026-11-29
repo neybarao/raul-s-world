@@ -59,11 +59,10 @@ e fica triste ao se machucar.
   Saídas: `public/assets/hud-buttons.png` e `hud-counter.png`.
 
 ## Música
-Trilhas chiptune originais geradas no Magnific (Google Lyria 3), recortadas em compassos inteiros
-para repetir sem emenda (originais em `art/music/`, versões do jogo em `public/assets/music/`):
-- `menu.mp3`: seletor de fases
-- `ar-livre.mp3`: fases em geral
-- `quartel.mp3`: Quartel da Mamãe
+Trilhas chiptune originais. As do Gemini ficam em `art/music/gemini/` (uma por fase, escolhidas
+pela capa) e `tools/make_music.py` recorta cada uma em compassos inteiros, procurando o ponto em que
+o fim soa como o começo, para repetir sem emenda. As primeiras (Magnific, Google Lyria 3) continuam
+em `art/music/`: `ar-livre.mp3` (parque aquático, escolinha, natação, Chile) e `quartel.mp3`.
 
 A música de cada fase fica em `src/levels/index.js` (campo `music`). O botão de alto-falante (ou a
 tecla M) liga e desliga o som, e a escolha fica guardada no aparelho. Na pausa o volume abaixa.
