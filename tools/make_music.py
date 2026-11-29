@@ -25,7 +25,14 @@ TRACKS = {
     "praia": 4,       # Palms and Pixels
     "italia": 19,     # Tuscany Hilltop Trot
     "dormir": 8,      # Moonlight Over the Quilt
+    "parque": "parque-aquatico",
+    "quartel": "quartel",
+    "escolinha": "escolinha",
+    "natacao": "natacao",
+    "chile": "chile",
 }
+# efeitos curtos: o Gemini gerou musicas inteiras, entao usa so o comeco (inicio, fim em segundos)
+JINGLES = {"vitoria": ("vitoria", 1.0, 5.0), "machucou": ("machucou", 0.0, 3.0)}
 TARGET_LEN = 48.0   # duracao aproximada do loop, em segundos
 SKIP = 3.0          # pula a introducao
 
@@ -94,13 +101,24 @@ def write(name, x, a, b):
 
 def main():
     for name, num in TRACKS.items():
-        x = load(SRC / f"video{num}.mp3")
+        x = load(SRC / (f"video{num}.mp3" if isinstance(num, int) else f"{num}.mp3"))
         beat = beat_period(x)
         (a, b), score = best_loop(x, beat)
         write(name, x, a, b)
-        print(f"{name:9s} video{num:<3d} {60 / beat:5.1f} BPM  loop {a / SR:5.1f}s -> {b / SR:5.1f}s "
+        print(f"{name:9s} {str(num):16s} {60 / beat:5.1f} BPM  loop {a / SR:5.1f}s -> {b / SR:5.1f}s "
               f"({(b - a) / SR:4.1f}s)  emenda {score:.3f}")
+
+
+def jingles():
+    for name, (src, t0, t1) in JINGLES.items():
+        fade = 0.8 if t1 - t0 > 3.5 else 0.6
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(t1 - t0), "-i", str(SRC / f"{src}.mp3"),
+                        "-af", f"afade=t=in:d=0.03,afade=t=out:st={t1 - t0 - fade}:d={fade}",
+                        "-ar", "44100", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "128k", str(OUT / f"{name}.mp3")],
+                       check=True)
+        print("efeito", name, f"{t1 - t0:.1f}s")
 
 
 if __name__ == "__main__":
     main()
+    jingles()

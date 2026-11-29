@@ -41,6 +41,20 @@ export function playMusic(scene, key) {
   else sound.play();
 }
 
+// efeito curto (fase concluida, machucou): a musica abaixa enquanto ele toca e depois volta
+export function playJingle(scene, key) {
+  if (muted || !scene.cache.audio.exists(key)) return;
+  const sm = scene.sound;
+  if (sm.locked) return;
+  if (current) current.sound.setVolume(VOLUME_PAUSED * 0.5);
+  const j = sm.add(key, { volume: VOLUME + 0.2 });
+  j.once('complete', () => {
+    j.destroy();
+    if (current) current.sound.setVolume(targetVolume());
+  });
+  j.play();
+}
+
 export function setMusicPaused(value) {
   paused = value;
   if (current) current.sound.setVolume(targetVolume());

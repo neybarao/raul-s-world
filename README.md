@@ -62,7 +62,8 @@ e fica triste ao se machucar.
 Trilhas chiptune originais. As do Gemini ficam em `art/music/gemini/` (uma por fase, escolhidas
 pela capa) e `tools/make_music.py` recorta cada uma em compassos inteiros, procurando o ponto em que
 o fim soa como o começo, para repetir sem emenda. As primeiras (Magnific, Google Lyria 3) continuam
-em `art/music/`: `ar-livre.mp3` (parque aquático, escolinha, natação, Chile) e `quartel.mp3`.
+em `art/music/` (não são mais usadas). Cada fase tem a sua; `vitoria.mp3` e `machucou.mp3` são
+efeitos curtos (fase concluída e o Raul se machucou), cortados do começo das faixas do Gemini.
 
 A música de cada fase fica em `src/levels/index.js` (campo `music`). O botão de alto-falante (ou a
 tecla M) liga e desliga o som, e a escolha fica guardada no aparelho. Na pausa o volume abaixa.

@@ -48,7 +48,7 @@ export const LEVELS = [
   },
   {
     id: 'parque', name: 'Parque Aquático', map: parque, enemy: 'patinho',
-    music: 'musica-ar-livre',
+    music: 'musica-parque',
     sky: '#2e9efa', tiles: 'tiles-parque', mola: 'mola-parque', bg: 'bg-parque',
     water: 0x6cc8e4,
   },
@@ -65,7 +65,7 @@ export const LEVELS = [
   },
   {
     id: 'escolinha', name: 'Escolinha', map: escolinha, enemy: 'aviao',
-    music: 'musica-ar-livre',
+    music: 'musica-escolinha',
     sky: '#669607', tiles: 'tiles-escolinha', mola: 'mola-escolinha', bg: 'bg-escolinha',
   },
   {
@@ -80,13 +80,13 @@ export const LEVELS = [
   },
   {
     id: 'natacao', name: 'Escolinha de Natação', map: natacao, enemy: 'peixe',
-    music: 'musica-ar-livre',
+    music: 'musica-natacao',
     sky: '#8bbbb3', tiles: 'tiles-natacao', mola: 'mola-natacao', bg: 'bg-natacao',
     water: 0x2fb8e0,
   },
   {
     id: 'chile', name: 'Neve no Chile', map: chile, enemy: 'pinguim', outfit: 'inverno',
-    music: 'musica-ar-livre',
+    music: 'musica-chile',
     sky: '#1d61fc', tiles: 'tiles-chile', mola: 'mola-chile', bg: 'bg-chile',
   },
 ];

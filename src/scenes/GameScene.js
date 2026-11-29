@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE, U, PLAYER, ENEMY, DOG, VIEW, BALL, SWIM } from '../config.js';
 import { touch, layout, computeLayout } from '../controls.js';
-import { playMusic, setMusicPaused } from '../music.js';
+import { playMusic, setMusicPaused, playJingle } from '../music.js';
 import { levelById, ENEMIES } from '../levels/index.js';
 
 const MOLA_BOOST = 1.45; // a mola joga o Raul 45% mais forte que um pulo normal
@@ -704,6 +704,7 @@ export default class GameScene extends Phaser.Scene {
   // Final da fase: o Raul corre sozinho, pula no colo da mamae, ela gira e abraca.
   reachFlag() {
     if (this.state !== 'playing') return;
+    playJingle(this, 'musica-vitoria');
     this.state = 'won';
     this.react('win');
     this.ending = 'run';
@@ -820,6 +821,7 @@ export default class GameScene extends Phaser.Scene {
   // Sem morte: quando acabam os coracoes, o Raul senta no chao e chora.
   gameOver() {
     this.state = 'over';
+    playJingle(this, 'musica-machucou');
     if (this.swimming) {
       this.swimming = false;
       const r = this.respawnPoint;
